@@ -1,0 +1,203 @@
+// Test steps for the phone simulator. Writes screenshots and result.json to SIM_OUT.
+const fs = require('fs');
+const path = require('path');
+const vault = require('../../src/vault');
+
+module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaude, lbLog, speechQueue }) {
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const js = (code) => win.webContents.executeJavaScript(code, true);
+  const shot = async (name) => { await wait(700); fs.writeFileSync(path.join(OUT, name + '.png'), (await win.webContents.capturePage()).toPNG()); };
+  const res = {};
+  try {
+    await wait(1500);
+    res.platform = await js(`S.platform || 'not booted'`);
+    res.edition = await js(`EDITION`);
+    res.starter = await js(`({ nightly: S.data.notebooks[2].routine && S.data.notebooks[2].routine.name, nightlyTemplate: S.data.notebooks[2].template.slice(0, 40), gratitude: S.data.notebooks[0].template.slice(0, 40) })`);
+    await shot('a1-welcome');
+    await js(`$('#wName').value='Alex'; $('#wGo').click();`);
+    await js(`(async () => {
+      const png = new Uint8Array(await (await fetch('icon.png')).arrayBuffer());
+      const img = await window.api.saveImage({ data: png, ext: 'png' });
+      const [g, d, n] = S.data.notebooks;
+      const texts = ['Had coffee with Mom and we laughed about old family trips. I feel really grateful for her.', 'Long day at work, but my walk outside helped me clear my head.', 'Slept well, did yoga, and finished the book I was reading.'];
+      for (let i = 0; i < 20; i++) {
+        const nb = [g, d, n][i % 3];
+        const html = '<p>' + texts[i % 3] + '</p>' + (i === 0 ? '<img data-file="' + img + '" alt="">' : '');
+        S.data.entries.push({ id: 'e' + i, notebookId: nb.id, date: addDays(todayStr(), -i), time: '08:30', title: ['Grateful for Mom', 'Busy day', 'Calm Sunday'][i % 3],
+          html, text: plainText(html), mood: [5, 3, 4][i % 3], activities: [], tags: ['family'], favorite: i % 5 === 0, weather: { temp: 40, unit: 'F', label: 'Partly cloudy', icon: '⛅' }, place: 'Chicago, Illinois, US', ai: [], createdAt: '', updatedAt: '' });
+      }
+      await save(true); go({ name: 'home' });
+    })()`);
+    await shot('a2-home');
+    await js(`document.querySelector('#syncTopBtn').click()`); await shot('a2b-sync-button');
+    res.syncButtonHelp = await js(`!!document.querySelector('#goSync')`);
+    await js(`document.querySelector('#goSync').click()`); await wait(300);
+    res.syncButtonOpensBackup = await js(`S.view.name + ':' + S.view.tab`);
+    await js(`go({ name: 'home' })`);
+    await js(`go({ name: 'entry', id: 'e0' })`); await shot('a3-entry');
+    res.photoPlain = await js(`new Promise(r => { const i = document.querySelector('#bodyEdit img'); if (!i) return r('no img'); if (i.complete) return r(i.naturalWidth > 0); i.onload = () => r(true); i.onerror = () => r(false); })`);
+    await js(`document.querySelector('#shareBtn').click()`); await wait(500);
+    res.sharedViaSheet = log.some(l => l.startsWith('share '));
+    await js(`go({ name: 'calendar' })`); await shot('a4-calendar');
+    await js(`go({ name: 'insights' })`); await shot('a5-insights');
+    await js(`go({ name: 'memories' })`); await shot('a6-memories');
+    await js(`openBodyLog(todayStr())`); await shot('a6b-body-log');
+    await js(`document.querySelector('.sym').click(); document.querySelector('#symDone').click(); go({ name: 'home' })`);
+    res.symptomLogged = await js(`daySymptoms(todayStr()).length === 1`);
+    await shot('a6c-home-after-log');
+    await js(`go({ name: 'settings', tab: 'backup' })`); await shot('a7-settings-backup');
+
+    // back button: from settings goes home
+    res.backHandled = await js(`window.__onBack()`);
+    res.viewAfterBack = await js(`S.view.name`);
+
+    // Claude through the bundled SDK and the Java request helper
+    await js(`window.api.aiSaveKey('sk-ant-test')`);
+    await js(`S.data.settings.aiPersona = 'coach'; save(true)`);
+    res.claudeReply = await js(`window.api.aiTest({ persona: 'coach' })`).catch(e => 'ERR ' + e.message);
+    const c = lastClaude();
+    res.claudeRequest = c && { path: c.path, beta: c.headers['anthropic-beta'], model: c.body.model, fallbacks: c.body.fallbacks, effort: c.body.output_config && c.body.output_config.effort, coach: /upbeat, energetic coach/.test(c.body.system), browserHeader: c.headers['anthropic-dangerous-direct-browser-access'] };
+    await js(`go({ name: 'settings', tab: 'claude' })`); await shot('a8-settings-claude');
+    await js(`go({ name: 'entry', id: 'e0' })`); await wait(300);
+    await js(`claudeTags(entryById('e0'), true)`); await wait(1500);
+    res.claudeTags = await js(`entryById('e0').tagClaude`);
+    res.tagSymptomsNotSent = !JSON.stringify(lastClaude().body).includes('body:');
+    await shot('a8b-claude-tags');
+
+    // ChatGPT instead of Claude
+    await js(`S.data.settings.aiProvider = 'chatgpt'; save(true)`);
+    res.chatgptNeedsOwnKey = !(await js(`aiHasKey()`));
+    await js(`window.api.aiSaveKey('sk-openai-test', 'chatgpt')`);
+    res.chatgptReply = await js(`window.api.aiTest(aiP())`).catch(e => 'ERR ' + e.message);
+    const o = lastClaude();
+    res.chatgptRequest = o && { path: o.path, auth: o.headers.authorization, model: o.body.model, effort: o.body.reasoning && o.body.reasoning.effort, coach: /upbeat, energetic coach/.test(o.body.instructions), store: o.body.store };
+    await js(`entryById('e0').tagClaudeSig = ''`);
+    await js(`claudeTags(entryById('e0'), true)`); await wait(1500);
+    res.chatgptTags = await js(`entryById('e0').tagClaude`);
+    await js(`go({ name: 'settings', tab: 'claude' })`); await shot('a8c-settings-chatgpt');
+    await js(`go({ name: 'entry', id: 'e0' })`); await shot('a8d-entry-chatgpt');
+    res.claudeKeyStillThere = await js(`window.api.aiHasKey('claude')`);
+    await js(`S.data.settings.aiProvider = 'claude'; save(true)`);
+
+    // Synology sync with the PC (stand-in WebDAV server on 127.0.0.1:5005, only when one is running)
+    if (process.env.JOURNAL_DAV) {
+      res.synConnected = await js(`window.api.synConnect({ url: 'http://127.0.0.1:5005', user: 'jess', pass: 'secret1', folder: 'home/MyJournal' })`).catch(e => 'ERR ' + e.message);
+      const before = await js(`S.data.entries.length`);
+      await js(`S.data.settings.sync.provider = 'synology'; S.data.settings.sync.enabled = true; save(true)`);
+      await js(`syncNow(true)`); await wait(4000);
+      res.synEntriesBeforeAfter = [before, await js(`S.data.entries.length`)];
+      res.synGotPcEntry = await js(`S.data.entries.some(e => /Snow day/.test(e.text || ''))`);
+      res.synBackup = await js(`window.api.synBackupNow()`).catch(e => 'ERR ' + e.message);
+      await js(`go({ name: 'settings', tab: 'backup' })`); await shot('a9-synology');
+      await js(`S.data.settings.sync.enabled = false; save(true)`);
+    }
+
+    // Littlebird: sign in, reflection looks things up, send an entry
+    res.lbSignIn = await js(`window.api.lbSignIn()`).catch(e => 'ERR ' + e.message);
+    res.lbTools = await js(`window.api.lbTools()`).catch(e => 'ERR ' + e.message);
+    await js(`go({ name: 'entry', id: 'e0' })`); await wait(500);
+    res.lbButtonShown = await js(`!document.querySelector('#lbBtn').classList.contains('hidden')`);
+    await js(`document.querySelector('#reflectBtn').click()`); await wait(2500);
+    res.lbNothingRead = !/lunch planned/.test(JSON.stringify(lastClaude().body)) && !lbLog.some(l => /search/.test(l));
+    await js(`sendToLittlebird(entryById('e0'), document.querySelector('#lbBtn'))`); await wait(1500);
+    res.lbSent = await js(`!!entryById('e0').lbSentAt`);
+    res.lbNothingRead = res.lbNothingRead && !lbLog.some(l => /search/.test(l));
+    res.lbLog = lbLog.slice();
+    await js(`go({ name: 'settings', tab: 'claude' })`); await wait(600); await js(`document.querySelector('#lbTest') && document.querySelector('#lbTest').scrollIntoView({ block: 'center' })`); await shot('a10-littlebird-settings');
+
+    // live dictation into an entry
+    await js(`go({ name: 'entry', id: 'e1' })`); await wait(400); await js(`document.querySelector('#bodyEdit').focus(); placeCaretAtEnd(document.querySelector('#bodyEdit'))`);
+    speechQueue.push('then we went for a walk by the lake', 'it was really peaceful');
+    await js(`document.querySelector('#dictBtn').click()`); await wait(250); await shot('a11-dictating');
+    await wait(1200);
+    res.dictated = await js(`document.querySelector('#bodyEdit').innerText`);
+    res.dictationStoppedOnSilence = await js(`!document.querySelector('.dictate-pill')`);
+    res.dictationSaved = await js(`new Promise(r => setTimeout(() => r(/peaceful/.test(entryById('e1').text)), 1500))`);
+
+    // Talk it out: a whole voice call that writes an entry
+    const before = await js(`S.data.entries.length`);
+    speechQueue.push('I had coffee with Mom', '', 'we laughed about old trips', '');
+    await js(`go({ name: 'home' })`); await wait(300); await shot('a12-home-talk-card');
+    res.talkCard = await js(`[...document.querySelectorAll('.quick-card b')].some(b => b.textContent === 'Talk it out')`);
+    await js(`startCall(S.data.notebooks[2].id)`); await wait(120); await shot('a13-call-start');
+    await wait(3500);
+    res.callEntries = [before, await js(`S.data.entries.length`)];
+    res.callEntry = await js(`(() => { const e = S.data.entries[S.data.entries.length - 1]; return { title: e.title, nb: e.notebookId === S.data.notebooks[2].id, hasHeading: e.html.includes('<h2>What went well today?</h2>'), transcript: /call-log/.test(e.html) && /I had coffee with Mom/.test(e.html) }; })()`);
+    res.callSpoke = log.filter(l => l.startsWith('speak ')).slice(-3);
+    res.callScreenClosed = await js(`!document.querySelector('#callScreen')`);
+    res.callUsedGuide = /Prompts from my notebook/.test(JSON.stringify(lastClaude().body)) || /headings from my notebook/.test(JSON.stringify(lastClaude().body));
+    res.callNoSymptoms = !/How my body felt|body:/.test(JSON.stringify(lastClaude().body));
+    await shot('a14-call-entry');
+    // a call screen frozen mid-conversation, for the preview
+    await js(`callApi.turn = () => new Promise(() => {}); 1`);
+    speechQueue.length = 0;
+    await js(`startCall(S.data.notebooks[1].id).then(() => { CALL.turns.push({ who: 'ai', text: 'Hi there! How was your day today?' }); document.querySelector('#cAi').textContent = 'Hi there! How was your day today?'; document.querySelector('#cMe').textContent = 'Pretty good, I finally finished that project at work…'; callStatus('Listening…', 'listen'); })`);
+    await shot('a15-call-listening');
+    await js(`window.__onBack()`); await wait(300);
+    res.backEndsCall = await js(`!document.querySelector('#callScreen')`);
+    await js(`go({ name: 'settings', tab: 'claude' })`); await wait(500); await js(`document.querySelector('#cvTest').scrollIntoView({ block: 'center' })`); await shot('a16-voice-settings');
+
+    // save a backup file to the phone
+    await js(`go({ name: 'settings', tab: 'backup' })`); await wait(500);
+    res.savedBackup = await js(`window.api.saveBackupFile()`).catch(e => 'ERR ' + e.message);
+    res.savedBackupIsZip = !!res.savedBackup && fs.existsSync(path.join(OUT, String(res.savedBackup))) && fs.readFileSync(path.join(OUT, String(res.savedBackup))).subarray(0, 2).toString() === 'PK';
+    await js(`document.querySelector('#saveFile').scrollIntoView({ block: 'center' })`); await shot('a9b-save-backup');
+
+    // PDF through Android print
+    await js(`exportEntriesPdf ? exportEntriesPdf([S.data.entries[0]], 'Test') : null`).catch(e => { res.pdfErr = String(e); });
+    await wait(500);
+    res.printCalled = log.some(l => l.startsWith('print '));
+
+    // encryption made on the phone must open on the PC (same format)
+    const r = await js(`window.api.enableLock({ secret: '2468', hint: 'even' })`);
+    const lock = JSON.parse(fs.readFileSync(path.join(DATA, 'lock.json'), 'utf8'));
+    const k = vault.unwrap('2468', lock.pass);
+    const k2 = vault.unwrap(vault.normRecovery(r.recovery), lock.rec);
+    const raw = fs.readFileSync(path.join(DATA, 'journal.json'));
+    res.pcCanOpenPhoneJournal = !!k && k2 && k.equals(k2) && JSON.parse(vault.open(k, raw).toString()).entries.length >= 20;
+    const imgName = fs.readdirSync(MEDIA)[0];
+    res.photoEncrypted = fs.readFileSync(path.join(MEDIA, imgName)).subarray(0, 5).toString() === 'JENC1';
+    res.pcCanOpenPhonePhoto = vault.open(k, fs.readFileSync(path.join(MEDIA, imgName))).subarray(1, 4).toString() === 'PNG';
+    res.plainLeak = raw.toString('latin1').includes('Grateful');
+
+
+    await js(`window.api.lockNow()`); await wait(2000); await shot('a9-locked');
+    await js(`document.querySelector('#pinInput').value = '1111'; document.querySelector('#lockForm').requestSubmit()`); await wait(2500);
+    res.wrongStaysLocked = await js(`!S.data`);
+    await js(`document.querySelector('#pinInput').value = '2468'; document.querySelector('#lockForm').requestSubmit()`); await wait(3000);
+    res.unlockedEntries = await js(`S.data && S.data.entries.length`);
+    await js(`go({ name: 'entry', id: 'e0' })`); await shot('a10-unlocked-entry');
+    res.photoLoadsEncrypted = await js(`new Promise(r => { const i = document.querySelector('#bodyEdit img'); if (!i) return r('no img'); if (i.complete) return r(i.naturalWidth > 0); i.onload = () => r(true); i.onerror = () => r(false); })`);
+
+    // leaving the app for 2 minutes locks it; a quick photo pick does not
+    await js(`window.__onForeground(5000, false)`); await wait(300);
+    res.stillOpenAfterShortAway = await js(`!!S.data`);
+    await js(`window.__onForeground(200000, true)`); await wait(300);
+    res.stillOpenAfterPurposefulAway = await js(`!!S.data`);
+    await js(`window.__onForeground(200000, false)`); await wait(2500);
+    res.lockedAfterLongAway = await js(`!S.data`);
+
+    res.recoveryUnlock = await js(`window.api.unlock({ secret: ${JSON.stringify(r.recovery.toLowerCase())}, recovery: true }).then(x => x.ok)`);
+
+    // turn encryption off again
+    await js(`location.reload()`); await wait(2500);
+    await js(`document.querySelector('#pinInput').value = '2468'; document.querySelector('#lockForm').requestSubmit()`); await wait(3000);
+    await js(`window.api.disableLock()`);
+    res.decryptedAgain = fs.readFileSync(path.join(DATA, 'journal.json')).subarray(0, 1).toString() === '{';
+    res.reminderCalls = log.filter(l => l.startsWith('reminders')).length;
+    res.barColor = log.filter(l => l.startsWith('bar')).slice(-1)[0];
+    res.ready = log.includes('ready');
+
+    // a journal locked on the PC opens on the phone
+    const pcKey = vault.randomKey();
+    const journal = JSON.parse(fs.readFileSync(path.join(DATA, 'journal.json'), 'utf8'));
+    journal.entries[0].title = 'Written on the PC';
+    fs.writeFileSync(path.join(DATA, 'journal.json'), vault.seal(pcKey, Buffer.from(JSON.stringify(journal))));
+    fs.writeFileSync(path.join(DATA, 'lock.json'), JSON.stringify({ enabled: true, hint: '', pass: vault.wrap('1357', pcKey), rec: vault.wrap('AAAA-BBBB', pcKey), updatedAt: new Date().toISOString() }));
+    await js(`location.reload()`); await wait(2500);
+    await js(`document.querySelector('#pinInput').value = '1357'; document.querySelector('#lockForm').requestSubmit()`); await wait(3000);
+    res.phoneOpensPcJournal = await js(`S.data && S.data.entries.some(e => e.title === 'Written on the PC')`);
+  } catch (e) { res.crash = String(e.stack || e); }
+  res.errors = errors;
+  fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(res, null, 2));
+};

@@ -1,0 +1,77 @@
+{
+  "name": "my-journal",
+  "version": "1.10.1",
+  "description": "A private, beautiful journaling app",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "author": "My Journal",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/merriweather": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@noble/hashes": "^2.5.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "adm-zip": "^0.6.1"
+  },
+  "productName": "My Journal",
+  "build": {
+    "appId": "com.myjournal.app",
+    "productName": "My Journal",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "!src/selftest.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "My Journal",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "MyJournal-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "protocols": [
+      {
+        "name": "My Journal link",
+        "schemes": [
+          "myjournal"
+        ]
+      }
+    ]
+  }
+}
