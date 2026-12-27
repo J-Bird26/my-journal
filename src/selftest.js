@@ -63,9 +63,9 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
     for (const t of ['look', 'reminders', 'privacy', 'backup', 'place', 'claude', 'activities']) { await js(`go({ name: 'settings', tab: '${t}' })`); await shot('12-settings-' + t); }
     await js(`startRoutine(S.data.notebooks[2].id)`); await shot('13-routine-mood');
     await js(`document.querySelector('#modalCard .mood-btn[data-v="4"]').click()`); await shot('14-routine-q');
-    await js(`document.querySelector('#rAns').value = 'Finished my project!'; document.querySelector('#rNext').click(); for (let i=0;i<9;i++) document.querySelector('#rNext').click();`);
+    await js(`document.querySelector('#rAns').value = 'Finished my project!'; document.querySelector('#rNext').click(); for (let i=0;i<9;i++) { const q = document.querySelector('#rAns'); const n = document.querySelector('#rNext'); if (!q || !n) break; n.click(); }`);
     await shot('14b-routine-last');
-    await js(`document.querySelector('#rNext').click()`);
+    await js(`{ const n = document.querySelector('#rNext'); if (n) n.click(); } 1`);
     await wait(500); await shot('15-routine-entry');
     await js(`newEntry(S.data.notebooks[2].id)`); await shot('26-nightly-template');
     await js(`editNotebook(S.data.notebooks[0].id)`); await shot('16-notebook-edit');
