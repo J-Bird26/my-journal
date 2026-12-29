@@ -512,10 +512,13 @@ function setGeneral(body) {
       <label class="check"><input type="checkbox" id="cStart" ${s.startWithWindows ? 'checked' : ''}> Start My Journal quietly when Windows starts</label></div>
     <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Save as PDF</h3><p class="note">Save your whole journal, or one notebook, as a PDF to print or keep.</p>
       <button class="btn" id="pdfAll">📄 Whole journal as PDF</button></div>
+    <div class="card" style="margin-top:16px" id="rbCard"><h3 style="margin-top:0">🌹 Bring in entries from Rosebud</h3><p class="note">Pick the one big Markdown (.md) file that Rosebud exports. Each entry in it becomes its own entry here, on its own date. You see what was found before anything is added.</p>
+      <button class="btn" id="rbPick">📥 Choose your Rosebud file</button></div>
     <div class="card" style="margin-top:16px"><h3 style="margin-top:0">About</h3><p class="note">My Journal version ${esc(S.version || '1.0.0')}. Your journal is stored on this ${S.platform === 'android' ? 'phone' : 'PC'}${S.encrypted ? ', encrypted' : ''}.</p></div>`;
   $('#nm', body).oninput = (ev) => { s.name = ev.target.value.trim(); save(); };
   $('#cTray', body).onchange = (ev) => { s.closeToTray = ev.target.checked; save(); };
   $('#cStart', body).onchange = (ev) => { s.startWithWindows = ev.target.checked; save(); };
   $('#pdfAll', body).onclick = () => pdfRangeDialog(sortEntries(S.data.entries), 'My Journal');
+  $('#rbPick', body).onclick = pickRosebudFile;
   drawNestSettings(body);
 }

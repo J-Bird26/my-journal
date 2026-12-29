@@ -1,12 +1,12 @@
 # My Journal: setup guide
 
-Version 1.11.0 · for Windows PC and Android phone
+Version 1.12.0 · for Windows PC and Android phone
 
 My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and your own), photos, mood and activities, a symptom log, reminders, streaks, a calendar view and an optional AI that writes you a gentle reflection on each entry. Everything stays on your own devices unless you turn on sync or backups.
 
 ## 1. Install on your Windows PC
 
-1. Download the Windows zip (for example **MyJournal-Windows-1.11.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
+1. Download the Windows zip (for example **MyJournal-Windows-1.12.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
 2. Right-click it and choose **Extract All**, then open the folder.
 3. Double-click the **MyJournal-Setup** .exe inside.
 4. If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (It shows this because the app isn't from the Microsoft Store.)
@@ -14,7 +14,7 @@ My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and yo
 
 ## 2. Install on your Android phone
 
-1. Download the Android zip (for example **MyJournal-Android-1.11.0.zip**) on the phone.
+1. Download the Android zip (for example **MyJournal-Android-1.12.0.zip**) on the phone.
 2. Open it in the **Files** app and tap **Extract**.
 3. Tap the **.apk** file inside.
 4. If the phone asks, allow **Install unknown apps** for the Files app (or your browser), then go back and tap **Install**.
@@ -117,6 +117,17 @@ In **Settings**, turn on the password lock. Your entries, photos and voice notes
 - **Reminders:** set daily nudges for each notebook in **Settings**.
 - **Share:** the share button sends an entry to any app on your phone or PC.
 - **Export:** save entries as a PDF from the entry menu.
+
+### Bring in entries from Rosebud
+
+If you used Rosebud before, you can bring your entries over. This works on the PC and the phone.
+
+1. In Rosebud, export your data. You get one big Markdown (.md) file.
+2. In My Journal, open **Settings**, then the **⚙️ General** tab, and tap **📥 Choose your Rosebud file**.
+3. My Journal shows how many entries it found and their dates. Pick the notebook they go in, whether to keep Rosebud's reflections, and which of its labels (topics, emotions, people) become tags.
+4. Tap **Add**. Each entry lands on its own date. If you change your mind, tap **Undo** in the next window.
+
+Good to know: only journal entries come over, not drafts, goals or reports. You can choose a newer export later, and entries that are already here are skipped. If you sync, do this on one device only and let sync bring the entries to the other. The file is read on your device and isn't sent anywhere.
 
 ## 8. Talk instead of typing
 

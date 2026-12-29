@@ -8,6 +8,7 @@ A private journaling app for Windows and Android.
 - Dictation on the phone and the PC
 - Password encryption, PIN lock, PDF export, reminders
 - Sync and backups through Synology, Google Drive or OneDrive, plus backup files
+- Import from a Rosebud export: one Markdown file in, separate dated entries out
 - Littlebird (write only) and an inbox folder that other apps can drop entries into
 
 ## Building

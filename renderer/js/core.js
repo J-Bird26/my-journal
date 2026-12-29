@@ -261,7 +261,14 @@ const entriesOf = (nbId) => sortEntries(S.data.entries.filter(e => e.notebookId 
 const activityById = (id) => (S.data.settings.activities || []).find(a => a.id === id);
 const firstImage = (html) => { const m = /data-file="([^"]+)"/.exec(html || ''); return m ? m[1] : null; };
 const allImages = (html) => Array.from(String(html || '').matchAll(/<img[^>]*data-file="([^"]+)"/g)).map(m => m[1]);
-function plainText(html) { const d = document.createElement('div'); d.innerHTML = html || ''; d.querySelectorAll('audio').forEach(a => a.remove()); return d.innerText || d.textContent || ''; }
+function plainText(html) {
+  const d = document.createElement('div'); d.innerHTML = html || '';
+  d.querySelectorAll('audio').forEach(a => a.remove());
+  // keep lines apart, or the last word of one bullet sticks to the first word of the next
+  d.querySelectorAll('p, li, h1, h2, h3, blockquote, div, br, hr').forEach(x => x.after('\n'));
+  d.querySelectorAll('ul, ol, li > p, li > div').forEach(x => x.before('\n'));
+  return d.textContent.replace(/[ \t]*\n\s*/g, '\n').trim();
+}
 
 function entryCard(e, { showNb = true, snippet } = {}) {
   const nb = nbById(e.notebookId);
@@ -286,7 +293,17 @@ function entryCard(e, { showNb = true, snippet } = {}) {
 function entryList(list, opts) {
   const wrap = h('<div class="entry-list"></div>');
   if (!list.length) { wrap.appendChild(h(`<div class="empty"><div class="big">${(opts && opts.emptyIcon) || '📝'}</div>${(opts && opts.empty) || 'No entries yet.'}</div>`)); return wrap; }
-  for (const e of list.slice(0, (opts && opts.limit) || 400)) wrap.appendChild(entryCard(e, opts));
+  // long lists come in parts, so a big journal opens quickly and older entries can still be reached
+  const part = (opts && opts.limit) || 400;
+  const more = (from) => {
+    for (const e of list.slice(from, from + part)) wrap.appendChild(entryCard(e, opts));
+    const left = list.length - from - part;
+    if (left <= 0) return;
+    const b = h(`<button class="btn entry-more">Show ${Math.min(left, part)} more (${left} left)</button>`);
+    b.onclick = () => { b.remove(); more(from + part); };
+    wrap.appendChild(b);
+  };
+  more(0);
   return wrap;
 }
 

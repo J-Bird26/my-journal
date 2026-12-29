@@ -456,3 +456,7 @@ details.call-log { margin-top: 18px; padding: 10px 14px; border-radius: 12px; ba
 details.call-log summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 details.call-log p { font-size: 14px; margin: 8px 0; }
 .quick-5 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.entry-more { align-self: center; margin: 10px auto; }
+.rb-facts { margin: 8px 0 14px; padding-left: 20px; line-height: 1.7; }
+.rb-list { max-height: 160px; overflow: auto; }

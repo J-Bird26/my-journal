@@ -157,6 +157,13 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     res.savedBackupIsZip = !!res.savedBackup && fs.existsSync(path.join(OUT, String(res.savedBackup))) && fs.readFileSync(path.join(OUT, String(res.savedBackup))).subarray(0, 2).toString() === 'PK';
     await js(`document.querySelector('#saveFile').scrollIntoView({ block: 'center' })`); await shot('a9b-save-backup');
 
+    // entries from a Rosebud export
+    await js(`go({ name: 'settings', tab: 'general' })`); await js(`document.querySelector('#rbCard').scrollIntoView({ block: 'center' })`); await shot('a9c-rosebud-card');
+    await js(`openRosebudFile(new File(["# 🌹 Rosebud entries\\n\\n---\\n\\n## 🌧️ Made-up day\\n### Friday, January 2nd, 2026\\n\\n#### Tags\\n**Topics:** Weather\\n\\n#### Reflection\\n\\nIt was wet.\\n\\n#### Entry\\n\\n**Rosebud:** What's on your mind?\\n\\n**Alex:** Rain all day.\\n"], 'rosebud.md'))`); await shot('a9d-rosebud-found');
+    await js(`document.querySelector('#rbGo').click()`); await wait(1000);
+    res.rosebud = await js(`(() => { const e = S.data.entries.find(x => x.source === 'rosebud'); return e && [e.title, e.date, e.text, e.tags, e.ai[0].by, nbById(e.notebookId).name]; })()`);
+    await js(`document.querySelector('#rbSee').click()`); await wait(400); await js(`document.querySelector('.entry-card').click()`); await shot('a9e-rosebud-entry');
+
     // PDF through Android print
     await js(`exportEntriesPdf ? exportEntriesPdf([S.data.entries[0]], 'Test') : null`).catch(e => { res.pdfErr = String(e); });
     await wait(500);
