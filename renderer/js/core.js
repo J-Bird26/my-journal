@@ -160,7 +160,7 @@ function defaultData() {
       theme: 'midnight', accent: '', uiFont: 'Inter', titleFont: 'Inter', entryFont: 'Lora', entrySize: 17, paper: 'plain', lookVersion: 2,
       reminders: [], closeToTray: true, startWithWindows: false, autoLockMinutes: 0,
       backup: { folder: '', auto: true }, activities: DEFAULT_ACTIVITIES, location: null, autoWeather: true, tempUnit: 'F',
-      name: '', onboarded: false, aiPersona: 'gentle', autoTags: { mode: 'suggest', claude: false }, aiProvider: 'claude', openaiModel: '', aiProvider: 'claude', openaiModel: ''
+      name: '', onboarded: false, aiPersona: 'gentle', autoTags: { mode: 'suggest', claude: false }, aiProvider: 'claude', openaiModel: '', geminiModel: ''
     }
   };
 }
@@ -206,13 +206,13 @@ function migrate(d) {
 }
 
 // ---------- change tracking (so syncing knows what is newest) ----------
-const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'autoTags', 'aiProvider', 'openaiModel', 'lbInAi', 'inboxNotebook'];
+const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
 
-// ---------- which AI (Claude or ChatGPT, picked in Settings > AI) ----------
-const AI_PROVIDERS = { claude: 'Claude', chatgpt: 'ChatGPT' };
+// ---------- which AI (Claude, ChatGPT or Gemini, picked in Settings > AI) ----------
+const AI_PROVIDERS = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
 function aiProvider() { return AI_PROVIDERS[(S.data && S.data.settings.aiProvider)] ? S.data.settings.aiProvider : 'claude'; }
 function aiName() { return AI_PROVIDERS[aiProvider()]; }
-function aiP(p) { return Object.assign({ persona: S.data.settings.aiPersona, provider: aiProvider(), openaiModel: S.data.settings.openaiModel || '' }, p || {}); }
+function aiP(p) { return Object.assign({ persona: S.data.settings.aiPersona, provider: aiProvider(), openaiModel: S.data.settings.openaiModel || '', geminiModel: S.data.settings.geminiModel || '' }, p || {}); }
 const aiHasKey = () => window.api.aiHasKey(aiProvider());
 function trackChanges() {
   if (!S.data) return;

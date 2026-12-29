@@ -4,7 +4,7 @@ A private journaling app for Windows and Android.
 
 - Notebooks (Gratitude, Daily, Nightly and your own), photos, templates and guided routines
 - Mood, activities, tags, search, calendar, "On this day", streaks and a year in review
-- Optional AI reflections with your own Claude or ChatGPT key, and a "Talk it out" voice conversation
+- Optional AI reflections with your own Claude, ChatGPT or Gemini key, and a "Talk it out" voice conversation
 - Dictation on the phone and the PC
 - Password encryption, PIN lock, PDF export, reminders
 - Sync and backups through Synology, Google Drive or OneDrive, plus backup files

@@ -1,6 +1,6 @@
 /* My Journal - "Talk it out": a voice call with your AI companion.
    It asks a question out loud, you answer by talking, and when you hang up it writes the entry in your words.
-   Your words go to the AI you chose in Settings > AI (Claude or ChatGPT), the same as reflections. Symptoms and
+   Your words go to the AI you chose in Settings > AI (Claude, ChatGPT or Gemini), the same as reflections. Symptoms and
    Littlebird are never part of it. Nothing is saved until the call ends. */
 let CALL = null;
 const callApi = { turn: (p) => window.api.aiCall(p), entry: (p) => window.api.aiCallEntry(p) };

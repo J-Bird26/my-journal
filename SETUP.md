@@ -1,12 +1,12 @@
 # My Journal: setup guide
 
-Version 1.10.1 · for Windows PC and Android phone
+Version 1.11.0 · for Windows PC and Android phone
 
 My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and your own), photos, mood and activities, a symptom log, reminders, streaks, a calendar view and an optional AI that writes you a gentle reflection on each entry. Everything stays on your own devices unless you turn on sync or backups.
 
 ## 1. Install on your Windows PC
 
-1. Download the Windows zip (for example **MyJournal-Windows-1.10.1.zip**) from this repository's **Releases** page, or build it yourself (see the README).
+1. Download the Windows zip (for example **MyJournal-Windows-1.11.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
 2. Right-click it and choose **Extract All**, then open the folder.
 3. Double-click the **MyJournal-Setup** .exe inside.
 4. If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (It shows this because the app isn't from the Microsoft Store.)
@@ -14,7 +14,7 @@ My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and yo
 
 ## 2. Install on your Android phone
 
-1. Download the Android zip (for example **MyJournal-Android-1.10.1.zip**) on the phone.
+1. Download the Android zip (for example **MyJournal-Android-1.11.0.zip**) on the phone.
 2. Open it in the **Files** app and tap **Extract**.
 3. Tap the **.apk** file inside.
 4. If the phone asks, allow **Install unknown apps** for the Files app (or your browser), then go back and tap **Install**.
@@ -27,13 +27,14 @@ Updates install right over the old app, and your entries stay.
 The AI is optional. The journal works fully without it.
 
 1. Open **Settings**, then the **✨ AI** tab.
-2. Pick **Claude** or **ChatGPT**.
+2. Pick **Claude**, **ChatGPT** or **Gemini**.
 3. Paste a key for the one you picked:
    - **Claude:** sign in at console.anthropic.com, go to **API keys**, and create a key.
    - **ChatGPT:** sign in at platform.openai.com, go to **API keys**, and create a key.
+   - **Gemini:** sign in at aistudio.google.com/api-keys with your Google account and create a key. For a journal, turn on billing for it: with a free key, Google may use what you send to improve its products, and people may read it.
 4. Pick a personality for the AI (Gentle friend, Calm listener, Wise mentor, Upbeat coach and more).
 
-Good to know: a Claude Pro or ChatGPT Plus subscription does **not** cover this. These keys are pay-as-you-go, and the AI company bills you directly. A reflection usually costs a few cents. Add a small amount of credit (for example $5) and set a monthly limit on the company's billing page. Your key is stored protected on your own device only.
+Good to know: a Claude Pro, ChatGPT Plus or Gemini app subscription does **not** cover this. These keys are pay-as-you-go (Gemini's also has a free limit), and the AI company bills you directly. A reflection usually costs a few cents. Add a small amount of credit (for example $5) and set a monthly limit on the company's billing page. Your key is stored protected on your own device only.
 
 Once it's set up, tap **✨ Reflect** on an entry to get a reflection and a follow-up question. **Insights** can also look for patterns over time, and the ✨ button on tags suggests tags for you.
 
@@ -78,7 +79,7 @@ Then write the entry in first person, using only what I told you: (what you want
 - To add to an entry you already have instead of making a new one, add the line **mode: append** with the same title and date.
 - A Littlebird **Routine** can make a new Markdown artifact every day (for example, an end-of-day summary). Download it the same way.
 - My Journal never reads or searches Littlebird. It only takes the files you put in the folder.
-- Entries Littlebird writes aren't sent to Claude or ChatGPT unless you tick **Let … read entries Littlebird wrote** in the same Settings area.
+- Entries Littlebird writes aren't sent to Claude, ChatGPT or Gemini unless you tick **Let … read entries Littlebird wrote** in the same Settings area.
 - If My Journal is closed or locked, files wait in the folder until it's open again. To check right away, tap 📥 Check now in the same Settings area.
 
 ## 5. Sync and backups
@@ -133,7 +134,7 @@ In **Settings**, turn on the password lock. Your entries, photos and voice notes
 
 On a Windows PC you answer with Windows voice typing (**Windows key + H**) or by typing, and it sends when you pause. Change the voice and speed in **Settings**, then the **✨ AI** tab, under **Talk it out**. You can also turn off reading out loud and just read the questions.
 
-Good to know: Talk it out needs the AI from section 3. Your words go to Claude or ChatGPT so it can answer, the same as reflections, and nothing is saved until you end the call.
+Good to know: Talk it out needs the AI from section 3. Your words go to Claude, ChatGPT or Gemini so it can answer, the same as reflections, and nothing is saved until you end the call.
 
 ## 9. If something goes wrong
 

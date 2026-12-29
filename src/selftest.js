@@ -134,6 +134,16 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
     await js(`go({ name: 'settings', tab: 'backup' })`); await wait(400);
     res0.saveFileButton = await js(`!!document.querySelector('#saveFile')`);
 
+    // Gemini as the AI: settings card, its own key, and a reflection through the main process
+    await js(`S.data.settings.aiProvider = 'gemini'; save(true)`);
+    res0.geminiNeedsOwnKey = !(await js(`aiHasKey()`));
+    await js(`window.api.aiSaveKey('AIza-test', 'gemini')`);
+    res0.geminiHasKey = await js(`aiHasKey()`);
+    res0.geminiBadKey = await js(`window.api.aiTest(aiP()).catch(e => e.message)`);
+    await js(`go({ name: 'settings', tab: 'claude' })`); await shot('39-settings-gemini');
+    await js(`document.querySelector('#aiProv [data-v="claude"]').click()`); await wait(400);
+    res0.aiBackToClaude = await js(`aiName()`);
+
     // Talk it out on Windows: typed (or Windows voice typing) answers, sent when you pause
     await js(`window.api.aiSaveKey('sk-ant-test')`);
     await js(`window.__calls = []; localStorage.setItem('callSpeaker', 'off');

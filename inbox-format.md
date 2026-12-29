@@ -8,7 +8,7 @@ My Journal 1.9.0 and later watch the folder `%USERPROFILE%\MyJournalInbox` on th
 - While My Journal is locked, files wait in the folder until it's unlocked. If it's closed, they wait until it starts.
 - Give each file a unique name, for example `2026-12-14-083000-morning.md`.
 - Files over 1 MB are refused.
-- Entries that come in this way are marked 🐦 and tagged `littlebird`. Claude and ChatGPT never see them unless you turn that on in Settings, ✨ AI tab, under Littlebird.
+- Entries that come in this way are marked 🐦 and tagged `littlebird`. Claude, ChatGPT and Gemini never see them unless you turn that on in Settings, ✨ AI tab, under Littlebird.
 - My Journal never reads or searches Littlebird itself. Only Littlebird writes into this folder.
 
 ## .md format

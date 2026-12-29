@@ -85,7 +85,7 @@ function welcome() {
     <p class="sub">Your private space to write, remember and reflect.</p></div>
     <label class="field">What should I call you?<input type="text" id="wName" placeholder="Your first name"></label>
     <p>You already have three notebooks: <b>🙏 Gratitude</b>, <b>☀️ Daily</b> (with a morning routine) and <b>🌙 Nightly</b> (with an evening wind-down). You can add your own any time.</p>
-    <p class="note">A few things you might like to set up in Settings: your theme and fonts, reminders, a password lock, Google Drive backup, your town for weather, and AI reflections with Claude or ChatGPT.</p>
+    <p class="note">A few things you might like to set up in Settings: your theme and fonts, reminders, a password lock, Google Drive backup, your town for weather, and AI reflections with Claude, ChatGPT or Gemini.</p>
     <div class="modal-actions"><button class="btn" id="wSettings">Open Settings</button><button class="btn primary" id="wGo">Start journaling</button></div>`, {
     onOpen: (card, close) => {
       const done = () => { S.data.settings.name = $('#wName', card).value.trim(); S.data.settings.onboarded = true; save(true); close(); };

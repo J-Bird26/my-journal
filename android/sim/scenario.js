@@ -76,6 +76,20 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     res.chatgptTags = await js(`entryById('e0').tagClaude`);
     await js(`go({ name: 'settings', tab: 'claude' })`); await shot('a8c-settings-chatgpt');
     await js(`go({ name: 'entry', id: 'e0' })`); await shot('a8d-entry-chatgpt');
+    // Gemini instead of ChatGPT
+    await js(`S.data.settings.aiProvider = 'gemini'; save(true)`);
+    res.geminiNeedsOwnKey = !(await js(`aiHasKey()`));
+    await js(`window.api.aiSaveKey('AIza-test', 'gemini')`);
+    res.geminiReply = await js(`window.api.aiTest(aiP())`).catch(e => 'ERR ' + e.message);
+    const g = lastClaude();
+    res.geminiRequest = g && { path: g.path, key: g.headers['x-goog-api-key'], level: g.body.generationConfig.thinkingConfig.thinkingLevel, coach: /upbeat, energetic coach/.test(g.body.systemInstruction.parts[0].text), store: g.body.store };
+    await js(`entryById('e0').tagClaudeSig = ''`);
+    await js(`claudeTags(entryById('e0'), true)`); await wait(1500);
+    res.geminiTags = await js(`entryById('e0').tagClaude`);
+    await js(`go({ name: 'settings', tab: 'claude' })`); await shot('a8e-settings-gemini');
+    await js(`document.querySelector('#keyHelp').click()`); await shot('a8f-gemini-key-help');
+    await js(`$('#modal').classList.add('hidden')`);
+    res.chatgptKeyStillThere = await js(`window.api.aiHasKey('chatgpt')`);
     res.claudeKeyStillThere = await js(`window.api.aiHasKey('claude')`);
     await js(`S.data.settings.aiProvider = 'claude'; save(true)`);
 

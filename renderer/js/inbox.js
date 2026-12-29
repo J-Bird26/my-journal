@@ -1,7 +1,7 @@
 /* My Journal - entries written in from outside (Littlebird), through the inbox folder on the PC.
    The PC watches %USERPROFILE%\MyJournalInbox; each .md/.json file becomes an entry, saved the normal way,
    then the file moves to processed\ (or failed\ with a reason). Entries from Littlebird are marked, and by
-   default they are never sent to Claude or ChatGPT (setting lbInAi). The phone gets them through sync. */
+   default they are never sent to Claude, ChatGPT or Gemini (setting lbInAi). The phone gets them through sync. */
 let inboxRunning = false;
 
 function inboxNotebook(name) {
