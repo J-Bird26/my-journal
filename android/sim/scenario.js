@@ -76,6 +76,20 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     res.chatgptTags = await js(`entryById('e0').tagClaude`);
     await js(`go({ name: 'settings', tab: 'claude' })`); await shot('a8c-settings-chatgpt');
     await js(`go({ name: 'entry', id: 'e0' })`); await shot('a8d-entry-chatgpt');
+    // Gemini instead of ChatGPT
+    await js(`S.data.settings.aiProvider = 'gemini'; save(true)`);
+    res.geminiNeedsOwnKey = !(await js(`aiHasKey()`));
+    await js(`window.api.aiSaveKey('AIza-test', 'gemini')`);
+    res.geminiReply = await js(`window.api.aiTest(aiP())`).catch(e => 'ERR ' + e.message);
+    const g = lastClaude();
+    res.geminiRequest = g && { path: g.path, key: g.headers['x-goog-api-key'], level: g.body.generationConfig.thinkingConfig.thinkingLevel, coach: /upbeat, energetic coach/.test(g.body.systemInstruction.parts[0].text), store: g.body.store };
+    await js(`entryById('e0').tagClaudeSig = ''`);
+    await js(`claudeTags(entryById('e0'), true)`); await wait(1500);
+    res.geminiTags = await js(`entryById('e0').tagClaude`);
+    await js(`go({ name: 'settings', tab: 'claude' })`); await shot('a8e-settings-gemini');
+    await js(`document.querySelector('#keyHelp').click()`); await shot('a8f-gemini-key-help');
+    await js(`$('#modal').classList.add('hidden')`);
+    res.chatgptKeyStillThere = await js(`window.api.aiHasKey('chatgpt')`);
     res.claudeKeyStillThere = await js(`window.api.aiHasKey('claude')`);
     await js(`S.data.settings.aiProvider = 'claude'; save(true)`);
 
@@ -142,6 +156,13 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     res.savedBackup = await js(`window.api.saveBackupFile()`).catch(e => 'ERR ' + e.message);
     res.savedBackupIsZip = !!res.savedBackup && fs.existsSync(path.join(OUT, String(res.savedBackup))) && fs.readFileSync(path.join(OUT, String(res.savedBackup))).subarray(0, 2).toString() === 'PK';
     await js(`document.querySelector('#saveFile').scrollIntoView({ block: 'center' })`); await shot('a9b-save-backup');
+
+    // entries from a Rosebud export
+    await js(`go({ name: 'settings', tab: 'general' })`); await js(`document.querySelector('#rbCard').scrollIntoView({ block: 'center' })`); await shot('a9c-rosebud-card');
+    await js(`openRosebudFile(new File(["# 🌹 Rosebud entries\\n\\n---\\n\\n## 🌧️ Made-up day\\n### Friday, January 2nd, 2026\\n\\n#### Tags\\n**Topics:** Weather\\n\\n#### Reflection\\n\\nIt was wet.\\n\\n#### Entry\\n\\n**Rosebud:** What's on your mind?\\n\\n**Alex:** Rain all day.\\n"], 'rosebud.md'))`); await shot('a9d-rosebud-found');
+    await js(`document.querySelector('#rbGo').click()`); await wait(1000);
+    res.rosebud = await js(`(() => { const e = S.data.entries.find(x => x.source === 'rosebud'); return e && [e.title, e.date, e.text, e.tags, e.ai[0].by, nbById(e.notebookId).name]; })()`);
+    await js(`document.querySelector('#rbSee').click()`); await wait(400); await js(`document.querySelector('.entry-card').click()`); await shot('a9e-rosebud-entry');
 
     // PDF through Android print
     await js(`exportEntriesPdf ? exportEntriesPdf([S.data.entries[0]], 'Test') : null`).catch(e => { res.pdfErr = String(e); });

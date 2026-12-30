@@ -377,7 +377,7 @@ function setPlace(body) {
   if ($('#clearTown', body)) $('#clearTown', body).onclick = () => { s.location = null; save(); rerender(); };
 }
 
-// ---------- AI (Claude or ChatGPT) ----------
+// ---------- AI (Claude, ChatGPT or Gemini) ----------
 const AI_HELP = {
   claude: { keyLabel: 'Claude API key', placeholder: 'starts with sk-ant-…', cost: 'This uses your own Claude API key. A Claude app subscription doesn\'t cover apps like this one, so the API has its own small pay-as-you-go bill. A reflection usually costs about one or two cents.',
     steps: `<li>Open the <a href="#" data-link="https://platform.claude.com/">Claude Console</a> and sign up or log in. (This is separate from the Claude app, but you can use the same email.)</li>
@@ -388,7 +388,13 @@ const AI_HELP = {
     steps: `<li>Open the <a href="#" data-link="https://platform.openai.com/">OpenAI platform</a> and sign up or log in. (This is separate from the ChatGPT app, but you can use the same account.)</li>
       <li>Go to <b>Billing</b> and add a small amount of credit, for example $5.</li>
       <li>Go to <a href="#" data-link="https://platform.openai.com/api-keys">API keys</a> and tap <b>Create new secret key</b>. Name it <b>My Journal</b>.</li>
-      <li>Copy the key (it starts with <code class="k">sk-</code>), paste it here and tap <b>Save key</b>.</li>` }
+      <li>Copy the key (it starts with <code class="k">sk-</code>), paste it here and tap <b>Save key</b>.</li>` },
+  gemini: { keyLabel: 'Gemini API key', placeholder: 'starts with AIza… or AQ.…', cost: 'This uses your own Gemini API key from Google AI Studio. A Gemini app subscription doesn\'t cover apps like this one. The key has a free limit, and once you turn on billing for it you pay for what you use, usually a few cents or less for a reflection.',
+    privacy: '<b>Free or paid matters for a journal.</b> With a free key, Google may use what you send to improve its products, and people may read it. With billing turned on for the key, Google says it doesn\'t.',
+    steps: `<li>Open <a href="#" data-link="https://aistudio.google.com/api-keys">Google AI Studio → API keys</a> and sign in with your Google account.</li>
+      <li>Tap <b>Create API key</b>. If it asks for a project, let it make one. Name it <b>My Journal</b>.</li>
+      <li>Recommended for a journal: tap <b>Set up billing</b> next to the key. With a free key, Google may use what you send to improve its products, and people may read it.</li>
+      <li>Copy the key, paste it here and tap <b>Save key</b>.</li>` }
 };
 async function setClaude(body) {
   const prov = aiProvider(), name = aiName(), help = AI_HELP[prov];
@@ -398,18 +404,20 @@ async function setClaude(body) {
     <h3>Which AI?</h3>
     <div class="seg" id="aiProv">${Object.entries(AI_PROVIDERS).map(([v, l]) => `<button data-v="${v}" class="${prov === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${has ? `<p class="ok">✓ ${name} is connected.</p>` : `<p class="note">${name} isn't connected on this device yet. Add your key below.</p>`}
-    <ul class="steps"><li>${name} only sees an entry when <b>you press a ✨ button</b> or start a <b>📞 Talk it out</b> call. Nothing is sent otherwise.</li><li>${help.cost}</li></ul>
+    <ul class="steps"><li>${name} only sees an entry when <b>you press a ✨ button</b> or start a <b>📞 Talk it out</b> call. Nothing is sent otherwise.</li><li>${help.cost}</li>${help.privacy ? `<li>${help.privacy}</li>` : ''}</ul>
     <h3>Personality</h3><p class="note">Pick how ${name} talks to you. You can change it any time.</p>
     <div class="persona-grid">${JournalPrompts.PERSONAS.map(p => `<div class="persona ${(st().aiPersona || 'gentle') === p.id ? 'on' : ''}" data-p="${p.id}"><div class="pe">${p.emoji}</div><b>${esc(p.name)}</b><span class="note">${esc(p.about)}</span></div>`).join('')}</div>
     <h3>Your ${name} key</h3>
     <label class="field">${help.keyLabel}<input type="password" id="aiKey" placeholder="${has ? '•••••••••••• (saved)' : help.placeholder}"></label>
     ${prov === 'chatgpt' ? `<label class="field">ChatGPT model (leave empty for the default, ${OpenAICoreDefault()})<input type="text" id="oaModel" value="${esc(st().openaiModel || '')}" placeholder="${OpenAICoreDefault()}"></label>` : ''}
+    ${prov === 'gemini' ? `<label class="field">Gemini model (leave empty for the default, ${GeminiCore.DEFAULT_MODEL})<input type="text" id="gmModel" value="${esc(st().geminiModel || '')}" placeholder="${GeminiCore.DEFAULT_MODEL}"></label>` : ''}
     <div class="row"><button class="btn primary" id="saveKey">Save key</button>${has ? '<button class="btn" id="testKey">Test it</button><button class="btn danger" id="rmKey">Remove key</button>' : ''}<button class="btn" id="keyHelp">How do I get a key?</button></div></div>`;
   drawCallVoice(body);
   drawLittlebird(body);
   $$('#aiProv button', body).forEach(b => b.onclick = () => { st().aiProvider = b.dataset.v; save(); toast('Using ' + AI_PROVIDERS[b.dataset.v] + ' now.'); rerender(); });
   $$('.persona', body).forEach(el => el.onclick = () => { st().aiPersona = el.dataset.p; save(); $$('.persona', body).forEach(x => x.classList.toggle('on', x === el)); toast(el.querySelector('b').textContent + ' it is!'); });
   if ($('#oaModel', body)) $('#oaModel', body).onchange = (ev) => { st().openaiModel = ev.target.value.trim(); save(); };
+  if ($('#gmModel', body)) $('#gmModel', body).onchange = (ev) => { st().geminiModel = ev.target.value.trim(); save(); };
   $('#saveKey', body).onclick = (ev) => busy(ev.currentTarget, async () => {
     const k = $('#aiKey', body).value.trim();
     if (!k) { toast('Paste your key first'); return; }
@@ -504,10 +512,13 @@ function setGeneral(body) {
       <label class="check"><input type="checkbox" id="cStart" ${s.startWithWindows ? 'checked' : ''}> Start My Journal quietly when Windows starts</label></div>
     <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Save as PDF</h3><p class="note">Save your whole journal, or one notebook, as a PDF to print or keep.</p>
       <button class="btn" id="pdfAll">📄 Whole journal as PDF</button></div>
+    <div class="card" style="margin-top:16px" id="rbCard"><h3 style="margin-top:0">🌹 Bring in entries from Rosebud</h3><p class="note">Pick the one big Markdown (.md) file that Rosebud exports. Each entry in it becomes its own entry here, on its own date. You see what was found before anything is added.</p>
+      <button class="btn" id="rbPick">📥 Choose your Rosebud file</button></div>
     <div class="card" style="margin-top:16px"><h3 style="margin-top:0">About</h3><p class="note">My Journal version ${esc(S.version || '1.0.0')}. Your journal is stored on this ${S.platform === 'android' ? 'phone' : 'PC'}${S.encrypted ? ', encrypted' : ''}.</p></div>`;
   $('#nm', body).oninput = (ev) => { s.name = ev.target.value.trim(); save(); };
   $('#cTray', body).onchange = (ev) => { s.closeToTray = ev.target.checked; save(); };
   $('#cStart', body).onchange = (ev) => { s.startWithWindows = ev.target.checked; save(); };
   $('#pdfAll', body).onclick = () => pdfRangeDialog(sortEntries(S.data.entries), 'My Journal');
+  $('#rbPick', body).onclick = pickRosebudFile;
   drawNestSettings(body);
 }

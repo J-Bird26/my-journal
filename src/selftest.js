@@ -134,6 +134,16 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
     await js(`go({ name: 'settings', tab: 'backup' })`); await wait(400);
     res0.saveFileButton = await js(`!!document.querySelector('#saveFile')`);
 
+    // Gemini as the AI: settings card, its own key, and a reflection through the main process
+    await js(`S.data.settings.aiProvider = 'gemini'; save(true)`);
+    res0.geminiNeedsOwnKey = !(await js(`aiHasKey()`));
+    await js(`window.api.aiSaveKey('AIza-test', 'gemini')`);
+    res0.geminiHasKey = await js(`aiHasKey()`);
+    res0.geminiBadKey = await js(`window.api.aiTest(aiP()).catch(e => e.message)`);
+    await js(`go({ name: 'settings', tab: 'claude' })`); await shot('39-settings-gemini');
+    await js(`document.querySelector('#aiProv [data-v="claude"]').click()`); await wait(400);
+    res0.aiBackToClaude = await js(`aiName()`);
+
     // Talk it out on Windows: typed (or Windows voice typing) answers, sent when you pause
     await js(`window.api.aiSaveKey('sk-ant-test')`);
     await js(`window.__calls = []; localStorage.setItem('callSpeaker', 'off');
@@ -233,6 +243,42 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
       const off = files().slice(n3).flatMap(n => JSON.parse(fs.readFileSync(path.join(nb, n), 'utf8')));
       res0.nestOffRemoves = off.length > 0 && off.every(o => o.op === 'delete') && await js(`Object.keys(nestSent()).length === 0`);
       fs.writeFileSync(path.join(out, 'nest-files.txt'), files().join('\n'));
+    }
+
+    // Rosebud: pick an export through the real button, see what was found, add it, pick it again, undo
+    {
+      const ent = (i) => `## 🧪 Made-up day ${i}\n### ${['January', 'February', 'March'][i % 3]} ${(i % 28) + 1}, ${2020 - Math.floor(i / 84)}\n\n#### Tags\n**Emotions:** Calm\n**People:** Alex, Sam\n**Topics:** Day Trips\n\n#### Reflection\n\nA made-up reflection.\n\n#### Entry\n\n**Rosebud:** What's on your mind?\n\n**Alex:** - Watered plants ${i}\n    - Even the fern\n\n---\n\n`;
+      const rb = path.join(out, 'rosebud-test.md');
+      fs.writeFileSync(rb, '# 🌹 Rosebud data export\n\n---\n\n# 🌹 Rosebud entries\n\n---\n\n' + Array.from({ length: 450 }, (_, i) => ent(i)).join('') + '# Goals\n\n## A goal\n\nText.\n');
+      const dbg = win.webContents.debugger;
+      dbg.attach('1.3');
+      await dbg.sendCommand('Page.enable'); await dbg.sendCommand('DOM.enable');
+      await dbg.sendCommand('Page.setInterceptFileChooserDialog', { enabled: true });
+      dbg.on('message', (_e, m, p) => { if (m === 'Page.fileChooserOpened') dbg.sendCommand('DOM.setFileInputFiles', { files: [rb], backendNodeId: p.backendNodeId }); });
+      const pick = async () => { await js(`go({ name: 'settings', tab: 'general' })`); await wait(400); await js(`document.querySelector('#rbPick').click()`); await wait(1800); };
+      const count = () => js(`S.data.entries.length`), n0 = await count(), nb0 = await js(`S.data.notebooks.length`);
+      await js(`go({ name: 'settings', tab: 'general' })`); await js(`document.querySelector('#rbCard').scrollIntoView({ block: 'center' })`); await shot('50-rosebud-settings');
+      await pick(); await shot('51-rosebud-found');
+      res0.rosebudFound = await js(`document.querySelector('#modalCard').innerText.replace(/\\s+/g, ' ').slice(0, 200)`);
+      await js(`document.querySelector('#rbGo').click()`); await wait(1500); await shot('52-rosebud-done');
+      res0.rosebudAdded = (await count()) - n0;
+      await js(`document.querySelector('#rbSee').click()`); await wait(800);
+      const cards = () => js(`document.querySelectorAll('.entry-card').length`);
+      res0.rosebudListFirst = await cards();
+      await js(`document.querySelector('.entry-more').click()`); res0.rosebudListAll = await cards();
+      const e = await js(`S.data.entries.find(x => x.source === 'rosebud')`);
+      res0.rosebudEntry = { html: e.html, text: e.text, tags: e.tags, ai: e.ai, date: e.date, time: e.time };
+      await js(`go({ name: 'entry', id: '${e.id}' })`); await shot('53-rosebud-entry');
+      await js(`{ const x = entryById('${e.id}'); x.title = 'Renamed here'; save(true); }`);
+      await pick(); res0.rosebudAgain = await js(`document.querySelector('#modalCard h2').textContent`); await shot('54-rosebud-again');
+      await js(`$('#modal').classList.add('hidden'); S.data.entries = S.data.entries.filter(x => x.source !== 'rosebud'); S.data.notebooks = S.data.notebooks.filter(n => n.name !== 'Rosebud'); save(true)`); await wait(500);
+      await pick(); await js(`document.querySelector('#rbRef').click(); document.querySelector('#rbTopics').click(); document.querySelector('#rbPeople').click(); document.querySelector('#rbGo').click()`); await wait(1500);
+      res0.rosebudChoices = await js(`(() => { const x = S.data.entries.find(x => x.source === 'rosebud'); return { tags: x.tags, ai: x.ai.length }; })()`);
+      await js(`document.querySelector('#rbUndo').click()`); await wait(1000);
+      res0.rosebudUndone = (await count()) === n0 && (await js(`S.data.notebooks.length`)) === nb0;
+      fs.writeFileSync(rb, '# Shopping\n\nMilk'); await pick(); res0.rosebudWrongFile = await js(`document.querySelector('#modalCard p').textContent`);
+      await js(`$('#modal').classList.add('hidden')`);
+      dbg.detach();
     }
 
     // encryption round trip

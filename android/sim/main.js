@@ -59,6 +59,9 @@ const mock = http.createServer((req, res) => {
     if (req.url.startsWith('/v1/responses')) {
       return res.end(JSON.stringify({ id: 'resp_1', object: 'response', status: 'completed', output: [{ type: 'reasoning', summary: [] }, { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: callText || (isTags ? 'Mom, walks, Gratitude' : 'Hello from pretend ChatGPT') }] }] }));
     }
+    if (req.url.startsWith('/v1beta/models/')) {
+      return res.end(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [{ text: callText || (isTags ? 'Mom, coffee, Gratitude' : 'Hello from pretend Gemini') }] }, finishReason: 'STOP' }] }));
+    }
     res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [{ type: 'text', text: callText || (isTags ? 'Family, gratitude,  Coffee time' : 'Hello from pretend Claude') }], usage: { input_tokens: 1, output_tokens: 1 } }));
   });
 }).listen(0, '127.0.0.1', () => { mockPort = mock.address().port; });
@@ -120,6 +123,7 @@ ipcMain.on('bridge-http', async (e, id, method, url, headersJson, bodyB64) => {
     let u = url;
     if (u.startsWith('https://api.anthropic.com/')) u = 'http://127.0.0.1:' + mockPort + u.slice('https://api.anthropic.com'.length);
     if (u.startsWith('https://mcp.littlebird.ai/')) u = 'http://127.0.0.1:' + mockPort + u.slice('https://mcp.littlebird.ai'.length);
+    if (u.startsWith('https://generativelanguage.googleapis.com/')) u = 'http://127.0.0.1:' + mockPort + u.slice('https://generativelanguage.googleapis.com'.length);
     if (u.startsWith('https://api.openai.com/')) u = 'http://127.0.0.1:' + mockPort + u.slice('https://api.openai.com'.length);
     const r = await fetch(u, { method: method === 'PATCH' ? 'POST' : method, headers: JSON.parse(headersJson || '{}'), body: bodyB64 ? Buffer.from(bodyB64, 'base64') : undefined });
     const headers = {}; r.headers.forEach((v, k) => { if (k !== 'content-encoding' && k !== 'content-length') headers[k] = v; });

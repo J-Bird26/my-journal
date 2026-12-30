@@ -1,6 +1,6 @@
 /* My Journal - connecting to Littlebird (your work memory) through its official MCP server.
    Write only: My Journal saves entries into Littlebird and never reads or searches your Littlebird memory
-   Nothing from Littlebird is sent to Claude or ChatGPT.
+   Nothing from Littlebird is sent to Claude, ChatGPT or Gemini.
    Shared by the Windows app (Node fetch) and the phone app (bridge fetch). Sign-in is standard MCP OAuth:
    discovery, dynamic client registration and PKCE, with a loopback redirect on 127.0.0.1. */
 (function (root, factory) {

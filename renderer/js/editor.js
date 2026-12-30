@@ -374,7 +374,7 @@ function formatAi(t) {
   return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^Q:\s*(.*)$/gm, '<p class="ai-q">💬 $1</p>').replace(/^- (.*)$/gm, '<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`).replace(/\n{2,}/g, '<br><br>').replace(/\n/g, ' ');
 }
 function claudeSetupNeeded() {
-  modal(`<h2>✨ Connect ${aiName()} first</h2><p>To get reflections, add your ${aiName()} API key once in Settings > AI. It only takes a few minutes, and I'll walk you through it there. You can also switch between Claude and ChatGPT there.</p>
+  modal(`<h2>✨ Connect ${aiName()} first</h2><p>To get reflections, add your ${aiName()} API key once in Settings > AI. It only takes a few minutes, and I'll walk you through it there. You can also switch between Claude, ChatGPT and Gemini there.</p>
     <div class="modal-actions"><button class="btn" data-close>Not now</button><button class="btn primary" id="goAi">Open AI settings</button></div>`,
   { onOpen: (c, close) => { $('#goAi', c).onclick = () => { close(); go({ name: 'settings', tab: 'claude' }); }; } });
 }

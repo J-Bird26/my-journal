@@ -412,10 +412,11 @@
   }
 
   // ---------- Claude ----------
-  const keyName = (provider) => provider === 'chatgpt' ? 'openai-key' : 'claude-key';
+  const keyName = (provider) => provider === 'chatgpt' ? 'openai-key' : provider === 'gemini' ? 'gemini-key' : 'claude-key';
   async function runClaude(task, input) {
     input = input || {};
     if (input.provider === 'chatgpt') return window.OpenAICore.run(bfetch, secretGet('openai-key'), input.openaiModel, P, task, input);
+    if (input.provider === 'gemini') return window.GeminiCore.run(bfetch, secretGet('gemini-key'), input.geminiModel, P, task, input);
     const apiKey = secretGet('claude-key');
     if (!apiKey) throw new Error('Add your Claude API key in Settings > Claude first.');
     const A = L.Anthropic;

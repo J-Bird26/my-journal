@@ -5,10 +5,11 @@ const path = require('path');
 const Anthropic = require('@anthropic-ai/sdk').default;
 const P = require('../renderer/js/shared/prompts.js');
 const OpenAICore = require('../renderer/js/shared/openai-core.js');
+const GeminiCore = require('../renderer/js/shared/gemini-core.js');
 const { MODEL, TASKS, systemFor } = P;
 
 let safe = null;
-const keyFile = (dir, provider) => path.join(dir, provider === 'chatgpt' ? 'openai-key.bin' : 'claude-key.bin');
+const keyFile = (dir, provider) => path.join(dir, provider === 'chatgpt' ? 'openai-key.bin' : provider === 'gemini' ? 'gemini-key.bin' : 'claude-key.bin');
 
 function init(safeStorage) { safe = safeStorage; }
 
@@ -29,6 +30,7 @@ const hasKey = (dir, provider) => !!readKey(dir, provider);
 async function run(dir, task, input) {
   input = input || {};
   if (input.provider === 'chatgpt') return OpenAICore.run(fetch, readKey(dir, 'chatgpt'), input.openaiModel, P, task, input);
+  if (input.provider === 'gemini') return GeminiCore.run(fetch, readKey(dir, 'gemini'), input.geminiModel, P, task, input);
   const apiKey = readKey(dir, 'claude');
   if (!apiKey) throw new Error('Add your Claude API key in Settings > Claude first.');
   const t = TASKS[task];
