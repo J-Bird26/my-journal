@@ -54,7 +54,8 @@ const mock = http.createServer((req, res) => {
     const isCall = bodyText.includes('voice journaling call, like');
     const isCallEntry = bodyText.includes('Turn this voice journaling call');
     const answers = (bodyText.match(/Me: /g) || []).length;
-    const callText = isCallEntry ? 'Title: Coffee with Mom\n\n## What went well today?\nI had coffee with Mom and we laughed a lot.\n\nI feel calm and grateful tonight.'
+    const isWeek = bodyText.includes('short look back at my week'), isAsk = bodyText.includes('Answer my question using my own');
+    const callText = isWeek ? '**Themes**\n- Coffee with Mom.\n\n**Mood** Mostly calm.' : isAsk ? 'It was after a long day at work [2].' : isCallEntry ? 'Title: Coffee with Mom\n\n## What went well today?\nI had coffee with Mom and we laughed a lot.\n\nI feel calm and grateful tonight.'
       : isCall ? (answers >= 2 ? 'Thank you for sharing all of that. Sleep well tonight. [END]' : answers === 1 ? 'That sounds lovely. What made you laugh?' : 'Hi there! How was your day today?') : null;
     if (req.url.startsWith('/v1/responses')) {
       return res.end(JSON.stringify({ id: 'resp_1', object: 'response', status: 'completed', output: [{ type: 'reasoning', summary: [] }, { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: callText || (isTags ? 'Mom, walks, Gratitude' : 'Hello from pretend ChatGPT') }] }] }));

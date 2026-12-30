@@ -1,12 +1,12 @@
 # My Journal: setup guide
 
-Version 1.12.0 · for Windows PC and Android phone
+Version 1.13.0 · for Windows PC and Android phone
 
 My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and your own), photos, mood and activities, a symptom log, reminders, streaks, a calendar view and an optional AI that writes you a gentle reflection on each entry. Everything stays on your own devices unless you turn on sync or backups.
 
 ## 1. Install on your Windows PC
 
-1. Download the Windows zip (for example **MyJournal-Windows-1.12.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
+1. Download the Windows zip (for example **MyJournal-Windows-1.13.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
 2. Right-click it and choose **Extract All**, then open the folder.
 3. Double-click the **MyJournal-Setup** .exe inside.
 4. If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (It shows this because the app isn't from the Microsoft Store.)
@@ -14,7 +14,7 @@ My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and yo
 
 ## 2. Install on your Android phone
 
-1. Download the Android zip (for example **MyJournal-Android-1.12.0.zip**) on the phone.
+1. Download the Android zip (for example **MyJournal-Android-1.13.0.zip**) on the phone.
 2. Open it in the **Files** app and tap **Extract**.
 3. Tap the **.apk** file inside.
 4. If the phone asks, allow **Install unknown apps** for the Files app (or your browser), then go back and tap **Install**.
@@ -36,7 +36,7 @@ The AI is optional. The journal works fully without it.
 
 Good to know: a Claude Pro, ChatGPT Plus or Gemini app subscription does **not** cover this. These keys are pay-as-you-go (Gemini's also has a free limit), and the AI company bills you directly. A reflection usually costs a few cents. Add a small amount of credit (for example $5) and set a monthly limit on the company's billing page. Your key is stored protected on your own device only.
 
-Once it's set up, tap **✨ Reflect** on an entry to get a reflection and a follow-up question. **Insights** can also look for patterns over time, and the ✨ button on tags suggests tags for you.
+Once it's set up, tap **✨ Reflect** on an entry to get a reflection and a follow-up question. **Insights** can also look for patterns over time, and the ✨ button on tags suggests tags for you. You can also **ask your journal** a question or get a **weekly recap** (see section 7).
 
 ## 4. Littlebird (optional)
 
@@ -117,6 +117,18 @@ In **Settings**, turn on the password lock. Your entries, photos and voice notes
 - **Reminders:** set daily nudges for each notebook in **Settings**.
 - **Share:** the share button sends an entry to any app on your phone or PC.
 - **Export:** save entries as a PDF from the entry menu.
+
+### Ask your journal
+
+Type a question in the **Ask your journal** box on Home, or open **Memories** and tap **Ask**. For example: "When did I last feel this way?" The answer comes only from your entries, and the dates in it open the entries it came from. You can ask follow-up questions.
+
+- Your question and the entries that fit it are sent to your AI when you press **Ask**. It costs more than a reflection, because it reads many entries. In a big journal it reads the best matches, not every entry, and says how many it read.
+- Answers aren't saved. Tap **Copy** to keep one.
+- Entries Littlebird wrote are left out, unless you allow them in **Settings**, **✨ AI**.
+
+### Your week
+
+Home shows your last 7 days: which days you wrote and your mood. Tap **✨ Write my recap** for a short look back at your themes, wins and mood. Recaps are saved, and older ones are under **Earlier recaps**.
 
 ### Bring in entries from Rosebud
 

@@ -21,7 +21,7 @@ test('the request has the entry, the personality, the thinking level and store:f
   assert.equal(seen.body.store, false);
 });
 test('every job uses a thinking level Gemini knows', () => {
-  const inputs = { patterns: { range: 'x', entries: [] }, year: { year: 2026, stats: '', entries: [] }, call: { turns: [] }, callEntry: { turns: [] }, tags: {}, reflect: entry, test: {} };
+  const inputs = { patterns: { range: 'x', entries: [] }, year: { year: 2026, stats: '', entries: [] }, call: { turns: [] }, ask: { entries: [], total: 0 }, week: { entries: [] }, askPlan: {}, callEntry: { turns: [] }, tags: {}, reflect: entry, test: {} };
   for (const t of Object.keys(P.TASKS)) assert.match(G.toGemini(P, t, inputs[t]).generationConfig.thinkingConfig.thinkingLevel, /^(low|medium|high)$/);
 });
 test('a busy model hands over to the other one', async () => {

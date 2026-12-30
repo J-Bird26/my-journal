@@ -164,6 +164,14 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     res.rosebud = await js(`(() => { const e = S.data.entries.find(x => x.source === 'rosebud'); return e && [e.title, e.date, e.text, e.tags, e.ai[0].by, nbById(e.notebookId).name]; })()`);
     await js(`document.querySelector('#rbSee').click()`); await wait(400); await js(`document.querySelector('.entry-card').click()`); await shot('a9e-rosebud-entry');
 
+    // Your week and Ask your journal
+    await js(`go({ name: 'home' }); document.querySelector('#weekGo').click()`); await wait(1500);
+    res.week = await js(`/Coffee with Mom/.test(document.querySelector('#weekCard .ai-text').textContent) && S.data.weekrecaps.length === 1`);
+    await js(`document.querySelector('#weekCard').scrollIntoView({ block: 'center' })`); await shot('a9f-week');
+    await js(`{ const i = document.querySelector('.ask-input'); i.value = 'When did I last feel this way?'; i.form.requestSubmit(); } 1`); await wait(1500); await shot('a9g-ask');
+    res.ask = await js(`[S.view.name, document.querySelectorAll('.cite').length]`);
+    await js(`go({ name: 'home' })`);
+
     // PDF through Android print
     await js(`exportEntriesPdf ? exportEntriesPdf([S.data.entries[0]], 'Test') : null`).catch(e => { res.pdfErr = String(e); });
     await wait(500);

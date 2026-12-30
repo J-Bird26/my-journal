@@ -636,6 +636,9 @@ function registerIpc() {
   ipcMain.handle('ai:patterns', (_e, p) => ai.patterns(dataDir(), p));
   ipcMain.handle('ai:year', (_e, p) => ai.yearSummary(dataDir(), p));
   ipcMain.handle('ai:tags', (_e, p) => ai.tags(dataDir(), p));
+  ipcMain.handle('ai:ask-plan', (_e, p) => ai.askPlan(dataDir(), p));
+  ipcMain.handle('ai:ask', (_e, p) => ai.ask(dataDir(), p));
+  ipcMain.handle('ai:week', (_e, p) => ai.week(dataDir(), p));
   ipcMain.handle('ai:call', (_e, p) => ai.call(dataDir(), p));
   ipcMain.handle('ai:call-entry', (_e, p) => ai.callEntry(dataDir(), p));
 

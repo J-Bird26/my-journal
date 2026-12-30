@@ -83,6 +83,66 @@ ${body}
 Write it like a kind friend: 3 short paragraphs about the big themes, the hard parts I got through and the bright moments, then a list of my 5 best moments of the year as "-" bullets with the month. Under 350 words.`;
   }
 
+  function entryLine(e) {
+    return `${e.date} | ${e.notebook}${e.mood ? ' | mood: ' + e.mood : ''}${e.activities ? ' | did: ' + e.activities : ''}${e.symptoms ? ' | body: ' + e.symptoms : ''}\n${e.title ? e.title + '\n' : ''}${e.text}`;
+  }
+  function earlier(before) {
+    return before && before.length ? `Our conversation so far:\n${before.map(t => 'Me: ' + t.q + '\nYou: ' + t.a).join('\n\n')}\n\n` : '';
+  }
+
+  // Ask your journal, step 1 (big journals only): what to look for
+  function askPlan({ question, before, today, first, last, tags }) {
+    return `I want to ask my journal a question. You can't see the entries yet. First, tell the app which words to search for.
+
+Today is ${today}. My journal runs from ${first} to ${last}.
+${tags ? 'Tags I use: ' + tags + '\n' : ''}
+${earlier(before)}My question: ${question}
+
+Reply with only this JSON and nothing else:
+{"words": [], "from": "", "to": "", "moods": []}
+- words: up to 25 single words or short phrases I may have written in entries that help answer this. Include synonyms, everyday wording and word beginnings (like "anxi" for anxious and anxiety). Leave it empty for a broad question about my whole journal.
+- from, to: YYYY-MM-DD, only if the question is about a certain time. Otherwise leave them empty.
+- moods: only if the question is about how I felt. 1 awful, 2 not great, 3 okay, 4 good, 5 great.`;
+  }
+
+  // step 2: the answer, from the entries the app picked
+  function ask({ question, before, today, total, entries }) {
+    const all = entries.length >= total;
+    return `Answer my question using my own journal entries.
+
+Today is ${today}.
+${all ? `These are all ${total} of my entries, oldest first.` : `My journal has ${total} entries. These are the ${entries.length} that seem to fit the question best, plus my newest ones, oldest first. Long entries may be shortened with "…".`}
+
+<entries>
+${entries.map((e, i) => `[${i + 1}] ${entryLine(e)}`).join('\n\n')}
+</entries>
+
+${earlier(before)}My question: ${question}
+
+How to answer:
+- Start with the answer itself. Use only what the entries say. Never guess or make up events, dates or feelings.
+- If the entries don't answer it, say so plainly, and mention the closest thing you found, if there is one.
+- If I say "this way" or "like this" without explaining, take it to mean how I sound in my newest entries, and say in a few words what you took it to mean. Then look at earlier entries, not those same ones.
+- After each thing you take from an entry, put that entry's number in square brackets, like [3]. The app turns it into a link with the date, so don't write "entry 3".
+${all ? '' : '- You are seeing only part of my journal. If I ask how many or how often, or for the first or last time, say that there may be more.\n'}- Under 200 words.`;
+  }
+
+  // Your week, on Home
+  function week({ from, to, entries }) {
+    return `Write a short look back at my week, ${from} to ${to}, from my journal.
+
+<entries>
+${entries.map(e => '--- ' + entryLine(e)).join('\n\n')}
+</entries>
+
+Use exactly these bold labels, each followed by its text:
+**Themes** 2 or 3 "-" bullets on what kept coming up.
+**Wins** 1 to 3 "-" bullets on things that went well or that I got through, small ones included.
+**Mood** one or two sentences on how I felt across the week, and what seemed to lift or drain me.
+**For next week** one gentle sentence to carry with me.
+Use only what I wrote, with a few of my own words where it helps. If it was a hard week, say so kindly and don't force cheerfulness. Under 170 words.`;
+  }
+
   function tags({ title, text, known }) {
     return `Suggest 1 to 4 short tags for this journal entry, so I can find it again later.
 Reuse my existing tags when one fits: ${known || '(none yet)'}.
@@ -130,6 +190,9 @@ Reply with the first line "Title: " plus a short title (6 words or fewer), then 
     patterns: { build: patterns, effort: 'high', maxTokens: 6000 },
     year: { build: year, effort: 'high', maxTokens: 8000 },
     tags: { build: tags, effort: 'low', maxTokens: 300 },
+    askPlan: { build: askPlan, effort: 'low', maxTokens: 2000 },
+    ask: { build: ask, effort: 'medium', maxTokens: 8000 },
+    week: { build: week, effort: 'medium', maxTokens: 5000 },
     call: { build: call, effort: 'low', maxTokens: 1500 },
     callEntry: { build: callEntry, effort: 'medium', maxTokens: 6000 },
     test: { build: () => 'Say hello to me in one short, friendly sentence.', effort: 'low', maxTokens: 500 }

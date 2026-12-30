@@ -281,6 +281,59 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
       dbg.detach();
     }
 
+    // 1.13.0: Ask your journal and Your week, with a stand-in for the AI
+    {
+      const ai = require('./ai'), real = { ask: ai.ask, askPlan: ai.askPlan, week: ai.week }, got = { ask: [], askPlan: [], week: [] };
+      let answer = async () => 'You last sounded like this after a **long day at work** [2]. A walk helped then too [2, 3]. [999]';
+      ai.ask = async (_d, p) => { got.ask.push(p); return answer(); };
+      ai.askPlan = async (_d, p) => { got.askPlan.push(p); return 'Sure: {"words":["lighthouse"],"from":"","to":"","moods":[]}'; };
+      ai.week = async (_d, p) => { got.week.push(p); await wait(900); return '**Themes**\n- Time with family kept coming up.\n- Work was busy.\n\n**Wins**\n- You kept walking, even on long days.\n\n**Mood** Mostly good, with one hard day about money.\n\n**For next week** Keep the small morning walks.'; };
+      const type = (q) => js(`{ const i = document.querySelector('.ask-input'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input')); i.form.requestSubmit(); } 1`);
+      await js(`S.data.settings.aiProvider = 'claude'; S.data.settings.theme = 'midnight'; applyLook(S.data.settings); S.data.settings.lbInAi = false;
+        S.data.entries.push({ id: 'lbtest', notebookId: S.data.notebooks[1].id, date: todayStr(), time: '10:00', title: 'Bird note', html: '<p>zebra</p>', text: 'zebra', mood: null, activities: [], tags: [], source: 'littlebird', ai: [] }); save(true); go({ name: 'home' })`);
+      await wait(400); await js(`document.querySelector('#homeAsk').scrollIntoView({ block: 'center' })`); await shot('60-home-ask-week');
+      res0.weekNoAutoSend = got.week.length === 0 && got.ask.length === 0;
+      await js(`document.querySelector('#weekGo').click()`); await wait(300);
+      res0.weekBusy = await js(`document.querySelector('#weekGo').disabled`);
+      await js(`go({ name: 'home' })`); // redrawn while it is still writing
+      await wait(1500); await js(`document.querySelector('#weekCard').scrollIntoView({ block: 'center' })`); await shot('61-home-recap');
+      const wk = got.week[0];
+      res0.week = { calls: got.week.length, sent: wk.entries.length, onlyWeek: await js(`${JSON.stringify(wk.entries.map(e => e.date))}.every(d => d >= addDays(todayStr(), -6) && d <= todayStr())`), noLittlebird: !JSON.stringify(wk).includes('zebra'), noSymptoms: wk.entries.every(e => !e.symptoms), shown: await js(`/Keep the small morning walks/.test(document.querySelector('#weekCard').textContent)`), saved: await js(`S.data.weekrecaps.length`) };
+      await js(`S.data.weekrecaps.push({ id: 'wr-old', from: addDays(todayStr(), -20), to: addDays(todayStr(), -14), text: '**Themes**\\n- An older week.', by: 'Claude', at: '' }); save(true); go({ name: 'home' }); document.querySelector('#weekOld').click()`); await shot('62-earlier-recaps');
+      await js(`document.querySelector('[data-del]').click()`); await wait(300); await js(`document.querySelector('#okBtn').click()`); await wait(900);
+      res0.weekDeleted = await js(`S.data.weekrecaps.length === 1 && !!S.data.deleted['wr-old']`);
+      ai.week = async () => 'Claude could not help with this entry. You can keep writing, or try again later.';
+      await js(`S.data.weekrecaps[0].text = 'KEEP ME'; document.querySelector('#weekGo').click()`); await wait(900);
+      res0.weekRefusalNotSaved = await js(`S.data.weekrecaps[0].text === 'KEEP ME'`);
+
+      await type('When did I last feel this way?'); await wait(900); await shot('63-ask-answer');
+      const small = got.ask[0];
+      res0.ask = { planSkipped: got.askPlan.length === 0, all: small.entries.length === small.total, noLittlebird: !JSON.stringify(small).includes('zebra'), oldestFirst: small.entries[0].date <= small.entries[small.entries.length - 1].date,
+        view: await js(`S.view.name`), chips: await js(`document.querySelectorAll('.cite').length`), used: await js(`document.querySelectorAll('.ask-used .entry-card').length`), noMarksLeft: await js(`!/\\[\\d/.test(document.querySelector('.ai-text').textContent)`),
+        rightEntry: await js(`entryById(document.querySelector('.cite').dataset.id).date === ${JSON.stringify(small.entries[1].date)}`) };
+      await js(`document.querySelector('.ask-used').open = true`); await shot('64-ask-entries');
+      await js(`document.querySelector('.ask-copy').click()`); await wait(300);
+      res0.askCopied = String(await require('electron').clipboard.readText());
+      await js(`document.querySelector('.cite').click()`); await wait(400); res0.askChipOpens = await js(`S.view.name`);
+      await js(`go({ name: 'ask' })`); await wait(300);
+      answer = async () => { throw new Error('Could not reach Claude. Check your internet connection.'); };
+      await type('And before that?'); await wait(900); await shot('65-ask-error');
+      res0.askFollowUp = got.ask[1].before.length === 1 && /long day at work/.test(got.ask[1].before[0].a) && !/\[\d/.test(got.ask[1].before[0].a);
+      res0.askErrorKeepsQuestion = await js(`document.querySelector('.ask-input').value`);
+      // a big journal: search first, then send only what fits
+      answer = async () => 'It was the lighthouse day [1].';
+      await js(`for (let i = 0; i < 700; i++) S.data.entries.push({ id: 'big' + i, notebookId: S.data.notebooks[1].id, date: addDays('2020-01-01', i), time: '', title: 'Big ' + i, html: '', text: (i === 333 ? 'We saw a lighthouse. ' : '') + 'Plain filler words. '.repeat(20), mood: null, activities: [], tags: [], source: 'bigtest', ai: [] }); go({ name: 'ask' })`);
+      await type('What was that tower by the sea?'); await wait(1500);
+      const big = got.ask[2];
+      res0.askBig = { plan: got.askPlan.length, sent: big.entries.length, total: big.total, chars: JSON.stringify(big.entries).length, hasMatch: big.entries.some(e => /lighthouse/.test(e.text)), note: await js(`[...document.querySelectorAll('.ask-foot .note')].pop().textContent`) };
+      win.setSize(412, 880); await wait(400); await js(`go({ name: 'home' })`); await js(`document.querySelector('#weekCard').scrollIntoView({ block: 'center' })`); await shot('66-phone-home-week');
+      await js(`go({ name: 'ask' })`); await shot('67-phone-ask');
+      res0.askNoSideScroll = await js(`document.querySelector('#main').scrollWidth <= document.querySelector('#main').clientWidth`);
+      win.setSize(1366, 860); await wait(300);
+      await js(`ASK.turns = []; ASK.draft = ''; S.data.entries = S.data.entries.filter(e => e.source !== 'bigtest' && e.id !== 'lbtest'); save(true); go({ name: 'ask' })`); await shot('68-ask-empty');
+      Object.assign(ai, real);
+    }
+
     // encryption round trip
     const r = await js(`window.api.enableLock({ secret: '2468', hint: 'even' })`);
     fs.writeFileSync(path.join(out, 'recovery.txt'), r.recovery);

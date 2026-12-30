@@ -32,6 +32,7 @@
     out.notebooks = pick(local.notebooks, remote.notebooks);
     out.entries = pick(local.entries, remote.entries);
     out.daylogs = pick(local.daylogs, remote.daylogs);
+    out.weekrecaps = pick(local.weekrecaps, remote.weekrecaps);
     out.deleted = deleted;
     out.yearLetters = Object.assign({}, remote.yearLetters || {}, local.yearLetters || {});
     const ls = local.settings || {}, rs = remote.settings || {};
@@ -107,8 +108,7 @@
     }
     const before = await env.getState();
     const merged = remoteState ? merge(before, remoteState) : before;
-    const changed = JSON.stringify(merged.entries) !== JSON.stringify(before.entries) || JSON.stringify(merged.notebooks) !== JSON.stringify(before.notebooks) ||
-      JSON.stringify(merged.settings) !== JSON.stringify(before.settings);
+    const changed = ['entries', 'notebooks', 'daylogs', 'weekrecaps', 'settings'].some(k => JSON.stringify(merged[k] || []) !== JSON.stringify(before[k] || []));
     if (changed) await env.setState(merged);
 
     // 3. send the combined journal back up

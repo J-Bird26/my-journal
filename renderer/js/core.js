@@ -183,6 +183,7 @@ function migrate(d) {
   for (const e of d.entries) { e.tags = e.tags || []; e.activities = e.activities || []; }
   d.deleted = d.deleted || {};
   d.daylogs = d.daylogs || [];
+  d.weekrecaps = d.weekrecaps || [];
   if (!Array.isArray(d.settings.symptoms)) d.settings.symptoms = defaultSymptoms();
   if (!d.settings.lookVersion || d.settings.lookVersion < 2) {
     // new modern look: dark by default (asked for on 2026-12-13)
@@ -220,7 +221,7 @@ function trackChanges() {
   const first = !S.snap;
   const snap = S.snap || (S.snap = new Map());
   const seen = new Set();
-  for (const kind of ['entries', 'notebooks', 'daylogs']) for (const x of (S.data[kind] || [])) {
+  for (const kind of ['entries', 'notebooks', 'daylogs', 'weekrecaps']) for (const x of (S.data[kind] || [])) {
     seen.add(x.id);
     const j = JSON.stringify(Object.assign({}, x, { updatedAt: 0 }));
     const prev = snap.get(x.id);

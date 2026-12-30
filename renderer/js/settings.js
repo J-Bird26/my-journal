@@ -400,11 +400,11 @@ async function setClaude(body) {
   const prov = aiProvider(), name = aiName(), help = AI_HELP[prov];
   const has = await window.api.aiHasKey(prov);
   body.innerHTML = `<div class="card"><h3 style="margin-top:0">✨ Reflect with AI</h3>
-    <p>Your AI can read an entry and ask you a thoughtful follow-up question, find patterns across your entries, suggest tags and write your year-in-review letter.</p>
+    <p>Your AI can read an entry and ask you a thoughtful follow-up question, answer questions about your journal, look back at your week, find patterns across your entries, suggest tags and write your year-in-review letter.</p>
     <h3>Which AI?</h3>
     <div class="seg" id="aiProv">${Object.entries(AI_PROVIDERS).map(([v, l]) => `<button data-v="${v}" class="${prov === v ? 'on' : ''}">${l}</button>`).join('')}</div>
     ${has ? `<p class="ok">✓ ${name} is connected.</p>` : `<p class="note">${name} isn't connected on this device yet. Add your key below.</p>`}
-    <ul class="steps"><li>${name} only sees an entry when <b>you press a ✨ button</b> or start a <b>📞 Talk it out</b> call. Nothing is sent otherwise.</li><li>${help.cost}</li>${help.privacy ? `<li>${help.privacy}</li>` : ''}</ul>
+    <ul class="steps"><li>${name} only sees an entry when <b>you press a ✨ button</b>, <b>ask your journal</b> a question or start a <b>📞 Talk it out</b> call. Nothing is sent otherwise.</li><li>${help.cost}</li>${help.privacy ? `<li>${help.privacy}</li>` : ''}</ul>
     <h3>Personality</h3><p class="note">Pick how ${name} talks to you. You can change it any time.</p>
     <div class="persona-grid">${JournalPrompts.PERSONAS.map(p => `<div class="persona ${(st().aiPersona || 'gentle') === p.id ? 'on' : ''}" data-p="${p.id}"><div class="pe">${p.emoji}</div><b>${esc(p.name)}</b><span class="note">${esc(p.about)}</span></div>`).join('')}</div>
     <h3>Your ${name} key</h3>
@@ -472,7 +472,7 @@ async function drawLittlebird(body) {
       <p><code class="k">${esc(folder || '')}</code></p>
       <div class="row"><button class="btn" id="inbOpen">📂 Open the folder</button><button class="btn" id="inbNow">📥 Check now</button><button class="btn" id="inbHow">File format</button></div>`}
     <label class="field">Notebook for entries that don't name one<select id="inbNb">${S.data.notebooks.map(n => `<option value="${n.id}" ${inboxNotebook('').id === n.id ? 'selected' : ''}>${esc(n.name)}</option>`).join('')}</select></label>
-    <label class="check"><input type="checkbox" id="lbAi" ${st().lbInAi ? 'checked' : ''}> Let ${aiName()} read entries Littlebird wrote (for reflections, patterns, tags and your year in review)</label></div>`);
+    <label class="check"><input type="checkbox" id="lbAi" ${st().lbInAi ? 'checked' : ''}> Let ${aiName()} read entries Littlebird wrote (for reflections, questions, recaps, patterns, tags and your year in review)</label></div>`);
   card.appendChild(inb);
   body.appendChild(card);
   $('#inbNb', card).onchange = (ev) => { st().inboxNotebook = ev.target.value; save(); };

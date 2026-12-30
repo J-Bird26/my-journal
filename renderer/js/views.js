@@ -32,6 +32,8 @@ function renderHome(main) {
       </div>
     </div>
     <div class="grid cols-3" id="quick"></div>
+    <div id="homeAsk"></div>
+    <div id="homeWeek"></div>
     <h2>Your notebooks</h2>
     <div class="shelf" id="shelf"></div>
     <div id="otd"></div>
@@ -63,6 +65,10 @@ function renderHome(main) {
   quick.appendChild(c3);
   if (quick.children.length === 4) quick.className = 'grid cols-2';
   if (quick.children.length === 5) quick.className = 'grid cols-3 quick-5';
+
+  $('#homeAsk').appendChild(askBar());
+  const week = weekCard();
+  if (week) $('#homeWeek').appendChild(week);
 
   const shelf = $('#shelf');
   S.data.notebooks.forEach(nb => shelf.appendChild(bookEl(nb)));
