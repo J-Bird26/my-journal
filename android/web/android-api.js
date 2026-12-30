@@ -632,6 +632,9 @@
     aiPatterns: (p) => runClaude('patterns', p),
     aiYear: (p) => runClaude('year', p),
     aiTags: (p) => runClaude('tags', p),
+    aiAskPlan: (p) => runClaude('askPlan', p),
+    aiAsk: (p) => runClaude('ask', p),
+    aiWeek: (p) => runClaude('week', p),
     aiCall: (p) => runClaude('call', p),
     aiCallEntry: (p) => runClaude('callEntry', p),
 

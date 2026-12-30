@@ -1,7 +1,7 @@
 /* My Journal - start-up, lock screen, navigation */
 'use strict';
 
-const TAB_OF = { home: 'home', notebook: 'home', entry: 'home', calendar: 'calendar', insights: 'insights', memories: 'memories', onthisday: 'memories', favorites: 'memories', tags: 'memories', year: 'memories', settings: 'settings' };
+const TAB_OF = { home: 'home', notebook: 'home', entry: 'home', calendar: 'calendar', insights: 'insights', memories: 'memories', onthisday: 'memories', favorites: 'memories', tags: 'memories', ask: 'memories', year: 'memories', settings: 'settings' };
 function go(view) {
   if (S.view && S.view.name !== view.name && S.view.name !== 'entry') S.prev = S.view;
   if (S.view && S.view.name === 'entry' && recorder && recorder.state === 'recording') recorder.stop();
@@ -12,21 +12,21 @@ function go(view) {
   main.innerHTML = '';
   main.scrollTop = 0;
   const views = { home: renderHome, notebook: (m) => renderNotebook(m, view.id), entry: (m) => renderEditor(m, view.id), calendar: renderCalendar,
-    insights: renderInsights, memories: renderMemories, onthisday: renderMemories, favorites: renderMemories, tags: renderMemories, search: renderSearch, settings: renderSettings, year: renderMemories };
+    insights: renderInsights, memories: renderMemories, onthisday: renderMemories, favorites: renderMemories, tags: renderMemories, ask: renderMemories, search: renderSearch, settings: renderSettings, year: renderMemories };
   (views[view.name] || renderHome)(main);
   const tab = TAB_OF[view.name];
   $$('#mainNav button[data-view], #settingsBtn').forEach(b => b.classList.toggle('active', b.dataset.view === tab));
 }
 
 function renderMemories(main) {
-  const sub = { onthisday: 'onthisday', favorites: 'favorites', tags: 'tags', year: 'year' }[S.view.name] || 'onthisday';
+  const sub = { onthisday: 'onthisday', favorites: 'favorites', tags: 'tags', ask: 'ask', year: 'year' }[S.view.name] || 'onthisday';
   const bar = h(`<div class="page" style="margin-bottom:0"><h1>Memories</h1><p class="sub">Look back on what you've written.</p>
-    <div class="seg">${[['onthisday', 'On this day'], ['favorites', 'Favorites'], ['tags', 'Tags'], ['year', 'Year in review']].map(([id, l]) => `<button data-s="${id}" class="${id === sub ? 'on' : ''}">${l}</button>`).join('')}</div></div>`);
+    <div class="seg">${[['onthisday', 'On this day'], ['favorites', 'Favorites'], ['tags', 'Tags'], ['ask', 'Ask'], ['year', 'Year in review']].map(([id, l]) => `<button data-s="${id}" class="${id === sub ? 'on' : ''}">${l}</button>`).join('')}</div></div>`);
   main.appendChild(bar);
   $$('.seg button', bar).forEach(b => b.onclick = () => go({ name: b.dataset.s }));
   const inner = document.createElement('div');
   main.appendChild(inner);
-  ({ onthisday: renderOnThisDay, favorites: renderFavorites, tags: renderTagsView, year: renderYear })[sub](inner);
+  ({ onthisday: renderOnThisDay, favorites: renderFavorites, tags: renderTagsView, ask: renderAsk, year: renderYear })[sub](inner);
   if (sub !== 'year') { const t = $('h1', inner); if (t) t.style.display = 'none'; }
 }
 
