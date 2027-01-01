@@ -1,12 +1,12 @@
 # My Journal: setup guide
 
-Version 1.14.0 · for Windows PC and Android phone
+Version 1.15.0 · for Windows PC and Android phone
 
 My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and your own), photos, mood and activities, a symptom log, reminders, streaks, a calendar view and an optional AI that writes you a gentle reflection on each entry. Everything stays on your own devices unless you turn on sync or backups.
 
 ## 1. Install on your Windows PC
 
-1. Download the Windows zip (for example **MyJournal-Windows-1.14.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
+1. Download the Windows zip (for example **MyJournal-Windows-1.15.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
 2. Right-click it and choose **Extract All**, then open the folder.
 3. Double-click the **MyJournal-Setup** .exe inside.
 4. If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (It shows this because the app isn't from the Microsoft Store.)
@@ -14,7 +14,7 @@ My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and yo
 
 ## 2. Install on your Android phone
 
-1. Download the Android app (for example **MyJournal-1.14.0.apk**) on the phone.
+1. Download the Android app (for example **MyJournal-1.15.0.apk**) on the phone.
 2. Tap the downloaded file to open it.
 3. If the phone asks, allow **Install unknown apps** for your browser or the Files app, then go back and tap **Install**.
 4. Open **My Journal** from your app list.
@@ -126,6 +126,17 @@ Tap **Log** next to **How's your body?** on Home. Good day? Tap **Feeling fine**
 - **Same as the day before** copies yesterday, and the arrows take you to another day.
 - **Customize** turns off groups you don't need. Nothing you already logged is lost.
 - **Insights** shows your last 30 days and what tends to go along with a symptom, such as a short night. It's worked out on your own device. These are hints, not medical advice.
+
+### Take a moment
+
+Open **🌿 Take a moment** on Home for a few quiet minutes. It needs no account, no internet and no AI.
+
+- **Breathe:** a circle and soft tones show when to breathe in and out.
+- **Guided:** short sessions read out by your phone's or computer's own voice, such as a body scan or falling asleep. You can change the voice and speed in **Settings**, then the **✨ AI** tab.
+- **Timer:** silence with a bell at the end, and along the way if you like.
+- **Sounds:** rain, ocean, wind, brown noise or a warm hum. They fade out by themselves, or play until you stop them.
+
+On the phone it's made to keep going when you turn the screen off. If it stops early, open your phone's **Settings > Apps > My Journal > Battery** and choose **Unrestricted**. Your quiet minutes sync with your other devices, and Insights can show whether a symptom comes up less on those days.
 
 ### Ask your journal
 

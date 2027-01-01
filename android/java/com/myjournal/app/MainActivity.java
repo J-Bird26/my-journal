@@ -254,6 +254,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        bridge.calmStop();
         bridge.voiceDestroy();
         super.onDestroy();
     }

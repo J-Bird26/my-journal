@@ -77,6 +77,46 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     await js(`go({ name: 'home' })`);
     res.symptomLogged = await js(`daySymptoms(todayStr()).map(s => s.name).join()`);
     await shot('a6c-home-after-log');
+    // take a moment (short made-up lengths, real audio clock)
+    const until = async (code, ms) => { for (let i = 0; i < ms / 100; i++) { if (await js(code)) return true; await wait(100); } return false; };
+    await js(`go({ name: 'calm' })`); await shot('c1-calm-breathe');
+    await js(`document.querySelector('[data-t="guided"]').click()`); await shot('c2-calm-guided');
+    await js(`document.querySelector('[data-t="timer"]').click()`); await shot('c3-calm-timer');
+    await js(`document.querySelector('[data-t="sounds"]').click()`); await shot('c4-calm-sounds');
+    res.calmNoSideScroll = await js(`document.querySelector('#main').scrollWidth <= document.querySelector('#main').clientWidth`);
+    await js(`document.querySelector('[data-t="breathe"]').click(); document.querySelector('[data-v="rain"]').click(); document.querySelector('#calmGo').click()`);
+    res.calmServiceOn = log.includes('calmOn Slow down');
+    await js(`window.__an = CALM.ctx.createAnalyser(); CALM.out.connect(window.__an); 1`);
+    await until(`CALM.ctx.currentTime > 7.2`, 9000); await shot('c5-calm-breathing');
+    res.calmBreath = await js(`document.querySelector('#calmWord').textContent`);
+    res.calmSoundHeard = await js(`(() => { const d = new Float32Array(2048); __an.getFloatTimeDomainData(d); return Math.max(...d) > 0.01; })()`);
+    await js(`document.querySelector('#calmPause').click()`); await wait(300);
+    const t1 = await js(`CALM.ctx.currentTime`); await wait(600);
+    res.calmPauseStopsClock = (await js(`CALM.ctx.currentTime`)) - t1 < 0.05;
+    await js(`document.querySelector('#calmPause').click()`); await wait(300);
+    res.calmBackEnds = await js(`window.__onBack()`) && await js(`!CALM && S.data.calmlogs.length === 0`);
+    res.calmServiceOff = log[log.length - 1] === 'calmOff' || log.slice(-3).includes('calmOff');
+    await js(`startCalm(Object.assign(calmPick(), { tab: 'timer', timerMin: 0.05, bg: '' }))`);
+    res.calmFinishes = await until(`!!document.querySelector('#calmClose')`, 10000); await shot('c6-calm-done');
+    res.calmLogged = await js(`S.data.calmlogs.map(c => c.kind + ' ' + c.min).join()`);
+    await js(`document.querySelector('#calmClose').click()`);
+    const said0 = log.filter(l => l.startsWith('speak ')).length;
+    await js(`startCalm(Object.assign(calmPick(), { tab: 'guided', guided: 'pause', guidedMin: 0.2 }))`);
+    await until(`CALM && CALM.ctx.currentTime > 5.5`, 8000); await shot('c7-calm-guide');
+    await js(`document.querySelector('#calmPause').click()`); await wait(200);
+    await js(`document.querySelector('#calmPause').click()`);
+    res.calmGuideEnds = await until(`!!document.querySelector('#calmClose')`, 20000);
+    res.calmGuideSaid = log.filter(l => l.startsWith('speak ')).length - said0;
+    await js(`document.querySelector('#calmWrite').click()`); await wait(200);
+    res.calmWriteAsks = await js(`!CALM && !document.querySelector('#modal').classList.contains('hidden')`);
+    await js(`document.querySelector('#modal').classList.add('hidden')`);
+    // the journal wants to lock in the middle of a session: it waits until the session closes
+    await js(`window.__lock0 = window.api.lockNow; window.__locked = 0; window.api.lockNow = () => { window.__locked++; }; startCalm(Object.assign(calmPick(), { tab: 'sounds', soundsMin: 0 })); 1`);
+    await wait(500); await shot('c8-calm-sound-on');
+    res.calmHoldsLock = await js(`calmHoldsLock() && !!CALM && window.__locked === 0`);
+    await js(`document.querySelector('#calmEnd').click()`); await wait(300);
+    res.calmLocksAfter = await js(`!CALM && window.__locked === 1`);
+    await js(`window.api.lockNow = window.__lock0; go({ name: 'home' })`); await shot('c9-home');
     await js(`go({ name: 'settings', tab: 'backup' })`); await shot('a7-settings-backup');
 
     // back button: from settings goes home

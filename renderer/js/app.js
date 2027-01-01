@@ -1,7 +1,7 @@
 /* My Journal - start-up, lock screen, navigation */
 'use strict';
 
-const TAB_OF = { home: 'home', notebook: 'home', entry: 'home', calendar: 'calendar', insights: 'insights', memories: 'memories', onthisday: 'memories', favorites: 'memories', tags: 'memories', ask: 'memories', year: 'memories', settings: 'settings' };
+const TAB_OF = { home: 'home', notebook: 'home', entry: 'home', calendar: 'calendar', insights: 'insights', memories: 'memories', onthisday: 'memories', favorites: 'memories', tags: 'memories', ask: 'memories', year: 'memories', calm: 'home', settings: 'settings' };
 function go(view) {
   if (S.view && S.view.name !== view.name && S.view.name !== 'entry') S.prev = S.view;
   if (S.view && S.view.name === 'entry' && recorder && recorder.state === 'recording') recorder.stop();
@@ -12,7 +12,7 @@ function go(view) {
   main.innerHTML = '';
   main.scrollTop = 0;
   const views = { home: renderHome, notebook: (m) => renderNotebook(m, view.id), entry: (m) => renderEditor(m, view.id), calendar: renderCalendar,
-    insights: renderInsights, memories: renderMemories, onthisday: renderMemories, favorites: renderMemories, tags: renderMemories, ask: renderMemories, search: renderSearch, settings: renderSettings, year: renderMemories };
+    insights: renderInsights, memories: renderMemories, onthisday: renderMemories, favorites: renderMemories, tags: renderMemories, ask: renderMemories, search: renderSearch, settings: renderSettings, calm: renderCalm, year: renderMemories };
   (views[view.name] || renderHome)(main);
   const tab = TAB_OF[view.name];
   $$('#mainNav button[data-view], #settingsBtn').forEach(b => b.classList.toggle('active', b.dataset.view === tab));
@@ -40,7 +40,7 @@ function resetIdle() {
   clearTimeout(idleTimer);
   const mins = Number((S.data && S.data.settings.autoLockMinutes) || 0);
   if (!mins || !S.encrypted) return;
-  idleTimer = setTimeout(async () => { await save(true); window.api.lockNow(); }, mins * 60 * 1000);
+  idleTimer = setTimeout(async () => { if (calmHoldsLock()) return; await save(true); window.api.lockNow(); }, mins * 60 * 1000);
 }
 ['mousemove', 'keydown', 'mousedown', 'wheel'].forEach(ev => window.addEventListener(ev, () => { if (idleTimer) resetIdle(); }, { passive: true }));
 
@@ -98,6 +98,7 @@ function welcome() {
 
 // ---------- start ----------
 async function boot(afterUnlock) {
+  window.api.calmOff(); // in case the page was reloaded during a session
   const r = await window.api.load();
   applyLook(r.prefs || {});
   if (r.locked) { showLock(r.hint); return; }

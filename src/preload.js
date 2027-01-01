@@ -43,6 +43,8 @@ contextBridge.exposeInMainWorld('api', {
   findPlace: call('place:find'),
   detectPlace: call('place:detect'),
   weather: call('weather:now'),
+  calmOn: call('calm:on'),
+  calmOff: call('calm:off'),
   dictate: call('voice:dictate'),
   aiHasKey: call('ai:has-key'),
   aiSaveKey: call('ai:save-key'),

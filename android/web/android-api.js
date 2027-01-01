@@ -462,7 +462,7 @@
     if (purposeful || !dataKey || !isEncrypted()) return;
     const mins = Number(prefs().autoLockMinutes) || 0;
     const limit = mins > 0 ? Math.min(mins, 5) * 60000 : 60000;
-    if (awayMs >= limit) lockNow();
+    if (awayMs >= limit && !(typeof calmHoldsLock === 'function' && calmHoldsLock())) lockNow();
   };
   window.__onBack = () => {
     if (window.__callBack && window.__callBack()) return true;
@@ -501,6 +501,8 @@
   // ---------- window.api ----------
   const ensureUnlocked = () => { if (isEncrypted() && !dataKey) throw new Error('locked'); };
   window.api = {
+    async calmOn(name) { B.calmOn(String(name || '')); },
+    async calmOff() { B.calmOff(); },
     async load() {
       const lock = lockInfo();
       setTimeout(() => B.ready(), 2500);

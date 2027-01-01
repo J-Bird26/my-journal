@@ -181,7 +181,10 @@ function symptomLinks(st) {
   const nights = BodyStats.goesWith(st.logs.map(d => ({ symptoms: d.symptoms, factors: slept(d).length ? slept(d) : null })), outcomes, sleep);
   // the clearest one of each kind per symptom, so the same thing isn't said twice
   const first = (list) => list.filter((l, i) => list.findIndex(x => x.symptom === l.symptom) === i);
-  return first(acts).concat(first(nights)).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 4);
+  // quiet minutes count from the first day they were used
+  const quiet = new Set(S.data.calmlogs.map(c => c.date)), firstQuiet = Array.from(quiet).sort()[0] || '9';
+  const calm = BodyStats.goesWith(st.logs.map(d => ({ symptoms: d.symptoms, factors: d.date < firstQuiet ? null : quiet.has(d.date) ? ['calm'] : [] })), outcomes, ['calm']);
+  return first(acts).concat(first(nights), calm).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 4);
 }
 
 function renderSymptomInsights(box, since) {
@@ -193,7 +196,7 @@ function renderSymptomInsights(box, since) {
   const days = Array.from({ length: 30 }, (_, i) => addDays(todayStr(), i - 29)).filter(d => d >= since);
   const strip = (s) => `<span class="sym-strip">${days.map(d => { const l = dayLog(d), on = l && l.symptoms.includes(s.id); return `<i class="${on ? 'l' + (levelOf(l, s) || 2) : l && (l.fine || l.symptoms.length) ? 'no' : ''}" title="${fmtShort(d)}${on ? ': ' + esc(s.name) + (levelOf(l, s) ? ', ' + LEVELS[levelOf(l, s)] : '') : ''}"></i>`; }).join('')}</span>`;
   const links = symptomLinks(st);
-  const nameOf = (id) => { const x = activityById(id) || symptomById(id); return x ? `${esc(x.emoji)} ${esc(x.name)}` : ''; };
+  const nameOf = (id) => { const x = id === 'calm' ? { emoji: '🌿', name: 'Quiet time' } : activityById(id) || symptomById(id); return x ? `${esc(x.emoji)} ${esc(x.name)}` : ''; };
   box.innerHTML = `<p class="note" style="margin-top:0">Logged on ${plural(st.days, 'day')}. The squares are the last ${days.length} days; a fuller color means stronger.</p>` +
     st.list.slice(0, 8).map(x => `<div class="sym-line"><span class="lbl">${esc(x.s.emoji)} ${esc(x.s.name)}</span>${strip(x.s)}<span class="note">${plural(x.n, 'day')}${x.diff == null ? '' : x.diff >= 0.3 ? ' · better mood' : x.diff <= -0.3 ? ' · lower mood' : ''}</span></div>`).join('') +
     `<h3>What goes along with it</h3>` + (links.length ? links.map(l => `<p class="sym-link"><b>${nameOf(l.symptom)}</b> came up ${l.gap > 0 ? 'more' : 'less'} with <b>${nameOf(l.factor)}</b>: ${l.withHits} of ${l.withDays} days, and ${l.otherHits} of ${l.otherDays} other days.</p>`).join('') + '<p class="note">These are hints, not proof that one causes the other.</p>'

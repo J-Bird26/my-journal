@@ -111,7 +111,9 @@ const B = {
     if (said) { send('partial', said.split(' ').slice(0, 2).join(' ')); setTimeout(() => send('final', said), 80); } else send('error:7', ''); },
   voiceStop: () => { log.push('listenStop'); },
   voiceSpeak: (t, id) => { log.push('speak ' + t); setTimeout(() => win.webContents.executeJavaScript(`window.__voice && window.__voice('spoken', ${JSON.stringify(id)})`), 50); },
-  voiceQuiet: () => { log.push('quiet'); }
+  voiceQuiet: () => { log.push('quiet'); },
+  calmOn: (n) => { log.push('calmOn ' + n); },
+  calmOff: () => { log.push('calmOff'); }
 };
 const speechQueue = [];
 global.speechQueue = speechQueue;

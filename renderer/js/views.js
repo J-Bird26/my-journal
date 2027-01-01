@@ -56,6 +56,7 @@ function renderHome(main) {
   const talk = h(`<div class="card quick-card"><div class="big">📞</div><div><b>Talk it out</b><p class="note">A short voice call with ${esc(callPersona().name.toLowerCase())}. It writes the entry for you.</p></div><button class="btn">Call</button></div>`);
   talk.querySelector('button').onclick = () => pickNotebookThen(startCall);
   quick.appendChild(talk);
+  quick.appendChild(calmCard());
   const todaySyms = daySymptoms(todayStr());
   const bodyDone = bodyLogged(todayStr());
   const cb = h(`<div class="card quick-card"><div class="big">🩺</div><div><b>${bodyDone ? 'Body logged today' : 'How\'s your body?'}</b><p class="note">${todaySyms.length ? esc(todaySyms.slice(0, 3).map(s => s.name).join(', ')) + (todaySyms.length > 3 ? '…' : '') : bodyDone ? 'Feeling fine' : 'A few taps, or just “Feeling fine”'}</p></div><button class="btn">${bodyDone ? 'Edit' : 'Log'}</button></div>`);

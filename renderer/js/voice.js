@@ -14,12 +14,13 @@ const Speech = {
       vs.find(v => v.default) || en[0] || vs[0] || null;
   },
   // Reads text aloud; resolves when finished (or after a safety timeout).
-  speak(text) {
+  speak(text, slower = 1) {
+    const rate = this.rate() * slower;
     text = String(text || '').trim();
     if (!text) return Promise.resolve();
     const v = this.phone();
-    const guess = 4000 + text.split(/\s+/).length * 600 / this.rate();
-    if (v) return Promise.race([v.speak(text, this.rate()), new Promise(r => setTimeout(r, guess + 4000))]);
+    const guess = 4000 + text.split(/\s+/).length * 600 / rate;
+    if (v) return Promise.race([v.speak(text, rate), new Promise(r => setTimeout(r, guess + 4000))]);
     if (!('speechSynthesis' in window)) return Promise.resolve();
     return new Promise(res => {
       let done = false; const fin = () => { if (!done) { done = true; res(); } };
@@ -27,7 +28,7 @@ const Speech = {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         const pv = this.pickPcVoice(); if (pv) u.voice = pv;
-        u.rate = this.rate(); u.onend = fin; u.onerror = fin;
+        u.rate = rate; u.onend = fin; u.onerror = fin;
         speechSynthesis.speak(u);
       } catch (_) { fin(); }
       setTimeout(fin, guess);
