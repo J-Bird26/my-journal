@@ -119,6 +119,8 @@ function applyLook(st) {
   const r = document.documentElement.style;
   if (st.accent) { b.style.setProperty('--accent', st.accent); b.style.setProperty('--accent-ink', inkOn(st.accent)); }
   else { b.style.removeProperty('--accent'); b.style.removeProperty('--accent-ink'); }
+  // a dark color of your own disappears as an icon or link on a dark page, so those get a lighter shade of it
+  if (st.accent && inkOn(st.accent) === '#ffffff' && DARK_THEMES.includes(b.dataset.theme)) b.style.setProperty('--accent-text', `color-mix(in srgb, ${st.accent} 45%, white)`); else b.style.removeProperty('--accent-text');
   r.setProperty('--ui-font', `'${st.uiFont || 'Inter'}'`);
   r.setProperty('--title-font', `'${st.titleFont || 'Inter'}'`);
   r.setProperty('--entry-font', `'${st.entryFont || 'Lora'}'`);
@@ -215,7 +217,7 @@ function migrate(d) {
 }
 
 // ---------- change tracking (so syncing knows what is newest) ----------
-const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'symptomHidden', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
+const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'symptomHidden', 'homeCards', 'homeHide', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
 
 // ---------- which AI (Claude, ChatGPT or Gemini, picked in Settings > AI) ----------
 const AI_PROVIDERS = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };

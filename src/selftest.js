@@ -56,6 +56,7 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
     await js(`document.querySelector('#symFx').scrollIntoView()`); await shot('07c-insights-symptoms');
     await js(`openBodyLog(todayStr())`); await shot('24-body-log');
     await js(`$('#modal').classList.add('hidden'); go({ name: 'calendar' })`); await shot('25-calendar-symptoms');
+    await js(`go({ name: 'home' }); document.querySelector('#homeEdit').click()`); await shot('72-edit-home'); await js(`document.querySelector('#heDone').click()`);
     await js(`go({ name: 'calm' })`); await shot('70-calm');
     await js(`startCalm(Object.assign(calmPick(), { tab: 'timer', timerMin: 0.06, bg: 'ocean' }))`); await shot('71-calm-session');
     await wait(7000); await js(`if (!document.querySelector('#calmClose')) throw new Error('calm session did not finish'); document.querySelector('#calmClose').click(); if (S.data.calmlogs.length !== 1) throw new Error('calm minutes not saved'); 1`);

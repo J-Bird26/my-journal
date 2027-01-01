@@ -14,13 +14,6 @@ const calmKeep = (p) => localStorage.setItem('calm', JSON.stringify(p));
 const calmMinutes = (since) => Math.round(S.data.calmlogs.filter(c => c.date >= since).reduce((a, c) => a + c.min, 0));
 const minutesWord = (n) => plural(n, 'minute');
 
-function calmCard() {
-  const today = calmMinutes(todayStr());
-  const el = h(`<div class="card quick-card"><div class="big">🌿</div><div><b>Take a moment</b><p class="note">${today ? minutesWord(today) + ' of quiet today' : 'Breathe, a guided session, a timer or calm sounds'}</p></div><button class="btn">Open</button></div>`);
-  el.querySelector('button').onclick = () => go({ name: 'calm' });
-  return el;
-}
-
 function renderCalm(main) {
   const p = calmPick(), week = calmMinutes(addDays(todayStr(), -6));
   const chips = (key, list) => `<div class="chips calm-chips">${list.map(([v, l]) => `<button class="chip ${String(p[key]) === String(v) ? 'on' : ''}" data-k="${key}" data-v="${v}" aria-pressed="${String(p[key]) === String(v)}">${l}</button>`).join('')}</div>`;

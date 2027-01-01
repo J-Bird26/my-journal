@@ -53,7 +53,7 @@ svg { width: 20px; height: 20px; flex-shrink: 0; }
 .tabs button { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: 500; }
 .tabs button:hover { color: var(--ink); }
 .tabs button.active { background: var(--hover); color: var(--ink); }
-.tabs button.active svg { color: var(--accent); }
+.tabs button.active svg { color: var(--accent-text, var(--accent)); }
 .tabs .tab-new { display: none; }
 .top-actions { display: flex; align-items: center; gap: 8px; min-width: 170px; justify-content: flex-end; }
 .search-wrap { position: relative; display: flex; align-items: center; }
@@ -92,7 +92,7 @@ h3 { font-weight: 600; }
 .btn:disabled { opacity: .5; cursor: default; }
 .icon-btn { border: 0; background: transparent; cursor: pointer; font-size: 20px; padding: 4px 8px; border-radius: 8px; color: inherit; }
 .icon-btn:hover { background: var(--hover); }
-.mini { border: 0; background: var(--panel); border-radius: 8px; width: 24px; height: 24px; cursor: pointer; color: var(--accent); font-weight: 700; }
+.mini { border: 0; background: var(--panel); border-radius: 8px; width: 24px; height: 24px; cursor: pointer; color: var(--accent-text, var(--accent)); font-weight: 700; }
 
 input[type=text], input[type=password], input[type=time], input[type=date], input[type=number], select, textarea {
   border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 8px 10px; outline: none; color-scheme: light dark;
@@ -102,7 +102,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; 
 label.field > * { color: var(--ink); font-size: 15px; }
 .check { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 8px 0; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
-a { color: var(--accent); }
+a { color: var(--accent-text, var(--accent)); }
 
 /* segmented sub-tabs */
 .seg { display: inline-flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 22px; flex-wrap: wrap; }
@@ -321,7 +321,7 @@ code.k { background: var(--hover); padding: 1px 6px; border-radius: 6px; font-si
 .swatch-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--panel); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
 input[type=color] { width: 44px; height: 34px; border: 0; background: transparent; cursor: pointer; }
 input[type=range] { accent-color: var(--accent); }
-#syncTopBtn.syncing svg { animation: spin 1.2s linear infinite; color: var(--accent); }
+#syncTopBtn.syncing svg { animation: spin 1.2s linear infinite; color: var(--accent-text, var(--accent)); }
 .spin { display: inline-block; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .modal-actions .spacer { flex: 1; }
@@ -559,3 +559,12 @@ details.call-log p { font-size: 14px; margin: 8px 0; }
 .calm-done .btn { width: 240px; justify-content: center; padding: 13px; }
 .calm-done #calmClose { margin-top: 18px; }
 .calm-page .card > .sym-label:first-child { margin-top: 0; }
+.home-edit { cursor: pointer; font: inherit; color: var(--ink); }
+.home-edit:hover { background: var(--hover); }
+.he-row { display: flex; align-items: center; gap: 10px; min-height: 54px; border-bottom: 1px solid var(--line); }
+.he-row b { flex: 1; min-width: 0; }
+.he-row .icon-btn { width: 42px; height: 42px; flex: none; }
+.he-row .icon-btn:disabled { opacity: .25; cursor: default; }
+.he-row input { width: 22px; height: 22px; margin-right: 8px; accent-color: var(--accent); }
+#modalCard > .sym-label { margin: 20px 0 4px; }
+.he-foot { justify-content: space-between; position: sticky; bottom: -28px; margin: 12px -4px -10px; padding: 10px 4px 14px; background: var(--panel); }

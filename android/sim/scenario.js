@@ -117,6 +117,25 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     await js(`document.querySelector('#calmEnd').click()`); await wait(300);
     res.calmLocksAfter = await js(`!CALM && window.__locked === 1`);
     await js(`window.api.lockNow = window.__lock0; go({ name: 'home' })`); await shot('c9-home');
+    // choose what is pinned on Home
+    const cards = () => js(`[...document.querySelectorAll('#quick [data-card]')].map(c => c.dataset.card).join()`);
+    const row = (id) => `document.querySelector('.he-row[data-id="${id}"]')`;
+    res.homeDefault = await cards();
+    await js(`document.querySelector('#homeEdit').click()`); await shot('h1-edit-home');
+    await js(`${row('talk')}.querySelector('[data-off]').click(); ${row('calm')}.querySelector('[data-up]').click(); ${row('calm:sounds')}.querySelector('[data-on]').click()`);
+    const nbid = await js(`S.data.notebooks[1].id`);
+    await js(`${row('nb:' + nbid)}.querySelector('[data-on]').click(); ${row('routine')}.querySelector('[data-down]').click()`);
+    await js(`document.querySelector('[data-sec="week"]').click()`); await shot('h2-edit-home-changed');
+    res.homeChanged = (await cards()).replace(nbid, 'DAILY');
+    res.homeWeekHidden = await js(`!document.querySelector('#weekCard')`);
+    await js(`document.querySelector('#heDone').click(); S.data.settings.theme = 'ocean'; S.data.settings.accent = '#2420c4'; applyLook(S.data.settings)`); await shot('h3-home-changed');
+    await js(`document.querySelector('[data-card="calm:sounds"] button').click()`);
+    res.homeSoundsOpens = await js(`document.querySelector('.seg .on').textContent`);
+    await js(`S.data.settings.homeCards = ['nb:gone', 'nope', 'write']; go({ name: 'home' })`);
+    res.homeSkipsMissing = await cards();
+    await js(`document.querySelector('#homeEdit').click(); document.querySelector('#heReset').click(); document.querySelector('#heDone').click()`);
+    res.homeReset = (await cards()) === res.homeDefault && await js(`!!document.querySelector('#weekCard')`);
+    await js(`S.data.settings.accent = ''; S.data.settings.theme = 'midnight'; applyLook(S.data.settings)`);
     await js(`go({ name: 'settings', tab: 'backup' })`); await shot('a7-settings-backup');
 
     // back button: from settings goes home

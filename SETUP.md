@@ -1,12 +1,12 @@
 # My Journal: setup guide
 
-Version 1.15.0 · for Windows PC and Android phone
+Version 1.16.0 · for Windows PC and Android phone
 
 My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and your own), photos, mood and activities, a symptom log, reminders, streaks, a calendar view and an optional AI that writes you a gentle reflection on each entry. Everything stays on your own devices unless you turn on sync or backups.
 
 ## 1. Install on your Windows PC
 
-1. Download the Windows zip (for example **MyJournal-Windows-1.15.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
+1. Download the Windows zip (for example **MyJournal-Windows-1.16.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
 2. Right-click it and choose **Extract All**, then open the folder.
 3. Double-click the **MyJournal-Setup** .exe inside.
 4. If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (It shows this because the app isn't from the Microsoft Store.)
@@ -14,7 +14,7 @@ My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and yo
 
 ## 2. Install on your Android phone
 
-1. Download the Android app (for example **MyJournal-1.15.0.apk**) on the phone.
+1. Download the Android app (for example **MyJournal-1.16.0.apk**) on the phone.
 2. Tap the downloaded file to open it.
 3. If the phone asks, allow **Install unknown apps** for your browser or the Files app, then go back and tap **Install**.
 4. Open **My Journal** from your app list.
@@ -116,6 +116,10 @@ In **Settings**, turn on the password lock. Your entries, photos and voice notes
 - **Reminders:** set daily nudges for each notebook in **Settings**.
 - **Share:** the share button sends an entry to any app on your phone or PC.
 - **Export:** save entries as a PDF from the entry menu.
+
+### Choose what's on Home
+
+Tap **✏️ Edit** at the top of Home. Use the arrows to change the order, **✕** to take a card off, and **Add** to pin another one: any notebook, or a part of Take a moment such as Calm sounds. You can also hide Ask your journal, Your week, On this day and Recent entries. Your choices sync to your other devices.
 
 ### How's your body?
 
