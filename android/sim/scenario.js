@@ -41,9 +41,41 @@ module.exports = async function ({ win, OUT, DATA, MEDIA, log, errors, lastClaud
     await js(`go({ name: 'calendar' })`); await shot('a4-calendar');
     await js(`go({ name: 'insights' })`); await shot('a5-insights');
     await js(`go({ name: 'memories' })`); await shot('a6-memories');
+    // body log: an older day without levels, then tap through today's sheet
+    await js(`(() => { const id = n => S.data.settings.symptoms.find(s => s.name === n).id;
+      for (let i = 1; i < 21; i++) { const l = dayLogFor(addDays(todayStr(), -i)); l.symptoms = i % 2 ? [id('Headache'), id('Restless'), id('Tired')] : [id('Slept great'), id('Energetic'), id('Sweet')]; }
+    })()`);
     await js(`openBodyLog(todayStr())`); await shot('a6b-body-log');
-    await js(`document.querySelector('.sym').click(); document.querySelector('#symDone').click(); go({ name: 'home' })`);
-    res.symptomLogged = await js(`daySymptoms(todayStr()).length === 1`);
+    const sym = (n) => `[...document.querySelectorAll('.body-log .sym')].find(b => b.querySelector('.sym-name').textContent === '${n}')`;
+    const today = `dayLog(todayStr())`;
+    res.bodyOpenSavesNothing = await js(`!${today}`);
+    res.bodyUsual = await js(`[...document.querySelectorAll('.body-log .sym-grid')][2].textContent.includes('Headache')`);
+    await js(`document.querySelector('#blSame').click()`);
+    res.bodySame = await js(`JSON.stringify(${today}.symptoms) === JSON.stringify(dayLog(addDays(todayStr(), -1)).symptoms) && !document.querySelector('#blSame')`);
+    await js(`${sym('Headache')}.click()`);
+    res.bodyLevelFromOld = await js(`levelOf(${today}, symptomById('s-headache'))`);
+    await js(`${sym('Headache')}.click()`);
+    res.bodyLevel3 = await js(`levelOf(${today}, symptomById('s-headache'))`);
+    await js(`${sym('Headache')}.click()`);
+    res.bodyFourthTapOff = await js(`!${today}.symptoms.includes('s-headache') && !('s-headache' in ${today}.levels)`);
+    await js(`${sym('Headache')}.click(); ${sym('Headache')}.click(); ${sym('Energetic')}.click()`);
+    res.bodyOneEnergy = await js(`daySymptoms(todayStr()).filter(s => s.group === 'Energy').map(s => s.name).join()`);
+    await js(`document.querySelector('.bl-group[data-g="Body"] .bl-row').click()`); await shot('a6b2-body-group');
+    await js(`document.querySelector('.bl-group[data-g="Body"]').scrollIntoView()`); await shot('a6b3-body-lower');
+    await js(`document.querySelector('#blCustom').click()`); await shot('a6b4-customize');
+    await js(`document.querySelector('[data-hg="Skin"]').click(); document.querySelector('#blBack').click()`);
+    res.bodyHidden = await js(`!document.querySelector('.bl-group[data-g="Skin"]') && S.data.settings.symptomHidden.join()`);
+    await js(`document.querySelector('#blOwn').click(); document.querySelector('#symNew').value = 'Migraine'; document.querySelector('#symAdd').click()`);
+    res.bodyOwn = await js(`daySymptoms(todayStr()).some(s => s.name === 'Migraine' && s.group === 'Mine')`);
+    await js(`document.querySelector('#blPrev').click()`);
+    res.bodyPrevDay = await js(`document.querySelector('.bl-day span').textContent + ':' + ${sym('Headache')}.classList.contains('on')`);
+    await js(`document.querySelector('#blNext').click(); document.querySelector('#symDone').click()`);
+    await js(`S.data.settings.theme = 'ocean'; S.data.settings.accent = '#1f4e8c'; applyLook(S.data.settings); openBodyLog(todayStr())`); await shot('a6b5-body-own-color');
+    res.accentInk = await js(`getComputedStyle(document.body).getPropertyValue('--accent-ink').trim() + ' ' + inkOn('#ffd166')`);
+    await js(`document.querySelector('#symDone').click(); S.data.settings.accent = ''; S.data.settings.theme = 'midnight'; applyLook(S.data.settings)`);
+    await js(`go({ name: 'insights' }); document.querySelector('#symFx').scrollIntoView()`); await shot('a6b6-insights-body');
+    await js(`go({ name: 'home' })`);
+    res.symptomLogged = await js(`daySymptoms(todayStr()).map(s => s.name).join()`);
     await shot('a6c-home-after-log');
     await js(`go({ name: 'settings', tab: 'backup' })`); await shot('a7-settings-backup');
 

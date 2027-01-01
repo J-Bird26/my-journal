@@ -1,12 +1,12 @@
 # My Journal: setup guide
 
-Version 1.13.0 · for Windows PC and Android phone
+Version 1.14.0 · for Windows PC and Android phone
 
 My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and your own), photos, mood and activities, a symptom log, reminders, streaks, a calendar view and an optional AI that writes you a gentle reflection on each entry. Everything stays on your own devices unless you turn on sync or backups.
 
 ## 1. Install on your Windows PC
 
-1. Download the Windows zip (for example **MyJournal-Windows-1.13.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
+1. Download the Windows zip (for example **MyJournal-Windows-1.14.0.zip**) from this repository's **Releases** page, or build it yourself (see the README).
 2. Right-click it and choose **Extract All**, then open the folder.
 3. Double-click the **MyJournal-Setup** .exe inside.
 4. If Windows shows a blue "Windows protected your PC" box, click **More info**, then **Run anyway**. (It shows this because the app isn't from the Microsoft Store.)
@@ -14,11 +14,10 @@ My Journal is a private journal with notebooks (Gratitude, Daily, Nightly and yo
 
 ## 2. Install on your Android phone
 
-1. Download the Android zip (for example **MyJournal-Android-1.13.0.zip**) on the phone.
-2. Open it in the **Files** app and tap **Extract**.
-3. Tap the **.apk** file inside.
-4. If the phone asks, allow **Install unknown apps** for the Files app (or your browser), then go back and tap **Install**.
-5. Open **My Journal** from your app list.
+1. Download the Android app (for example **MyJournal-1.14.0.apk**) on the phone.
+2. Tap the downloaded file to open it.
+3. If the phone asks, allow **Install unknown apps** for your browser or the Files app, then go back and tap **Install**.
+4. Open **My Journal** from your app list.
 
 Updates install right over the old app, and your entries stay.
 
@@ -117,6 +116,16 @@ In **Settings**, turn on the password lock. Your entries, photos and voice notes
 - **Reminders:** set daily nudges for each notebook in **Settings**.
 - **Share:** the share button sends an entry to any app on your phone or PC.
 - **Export:** save entries as a PDF from the entry menu.
+
+### How's your body?
+
+Tap **Log** next to **How's your body?** on Home. Good day? Tap **Feeling fine** and you're done.
+
+- Tap a round button to log it. Tap it again if it's stronger: mild, medium, strong. One more tap takes it off.
+- **Your usual** shows the few things you log most. Everything else waits behind one line per group.
+- **Same as the day before** copies yesterday, and the arrows take you to another day.
+- **Customize** turns off groups you don't need. Nothing you already logged is lost.
+- **Insights** shows your last 30 days and what tends to go along with a symptom, such as a short night. It's worked out on your own device. These are hints, not medical advice.
 
 ### Ask your journal
 

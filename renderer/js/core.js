@@ -106,12 +106,19 @@ function coverStyle(nb) {
   return { cls: 'cover-' + nb.cover.value, style: '' };
 }
 
+// black or white words, whichever is easier to read on this color
+function inkOn(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#14110f' : '#ffffff';
+}
+
 function applyLook(st) {
   st = st || {};
   const b = document.body;
   b.dataset.theme = st.theme || 'midnight';
   const r = document.documentElement.style;
-  if (st.accent) b.style.setProperty('--accent', st.accent); else b.style.removeProperty('--accent');
+  if (st.accent) { b.style.setProperty('--accent', st.accent); b.style.setProperty('--accent-ink', inkOn(st.accent)); }
+  else { b.style.removeProperty('--accent'); b.style.removeProperty('--accent-ink'); }
   r.setProperty('--ui-font', `'${st.uiFont || 'Inter'}'`);
   r.setProperty('--title-font', `'${st.titleFont || 'Inter'}'`);
   r.setProperty('--entry-font', `'${st.entryFont || 'Lora'}'`);
@@ -207,7 +214,7 @@ function migrate(d) {
 }
 
 // ---------- change tracking (so syncing knows what is newest) ----------
-const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
+const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'symptomHidden', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
 
 // ---------- which AI (Claude, ChatGPT or Gemini, picked in Settings > AI) ----------
 const AI_PROVIDERS = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };

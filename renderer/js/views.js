@@ -57,7 +57,8 @@ function renderHome(main) {
   talk.querySelector('button').onclick = () => pickNotebookThen(startCall);
   quick.appendChild(talk);
   const todaySyms = daySymptoms(todayStr());
-  const cb = h(`<div class="card quick-card"><div class="big">🩺</div><div><b>${todaySyms.length ? 'Body logged today' : 'How\'s your body?'}</b><p class="note">${todaySyms.length ? esc(todaySyms.slice(0, 3).map(s => s.name).join(', ')) + (todaySyms.length > 3 ? '…' : '') : 'Tap your symptoms in a few seconds'}</p></div><button class="btn">${todaySyms.length ? 'Edit' : 'Log'}</button></div>`);
+  const bodyDone = bodyLogged(todayStr());
+  const cb = h(`<div class="card quick-card"><div class="big">🩺</div><div><b>${bodyDone ? 'Body logged today' : 'How\'s your body?'}</b><p class="note">${todaySyms.length ? esc(todaySyms.slice(0, 3).map(s => s.name).join(', ')) + (todaySyms.length > 3 ? '…' : '') : bodyDone ? 'Feeling fine' : 'A few taps, or just “Feeling fine”'}</p></div><button class="btn">${bodyDone ? 'Edit' : 'Log'}</button></div>`);
   cb.querySelector('button').onclick = () => openBodyLog(todayStr(), () => go({ name: 'home' }));
   quick.appendChild(cb);
   const c3 = h(`<div class="card quick-card"><div class="big">${st.wroteToday ? '✅' : '✍️'}</div><div><b>${st.wroteToday ? 'You wrote today!' : 'Nothing yet today'}</b><p class="note">${st.wroteToday ? 'Keep your streak going tomorrow.' : 'A few lines keeps your streak alive.'}</p></div><button class="btn">New entry</button></div>`);
