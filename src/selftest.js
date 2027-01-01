@@ -39,7 +39,7 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
       S.data.entries.push({ id: 'lastyear', notebookId: g.id, date: (new Date().getFullYear() - 1) + todayStr().slice(4), time: '09:00', title: 'A year ago today', html: '<p>Snow day!</p>', text: 'Snow day!', mood: 4, activities: [], tags: [], favorite: true, weather: null, place: null, ai: [] });
       S.data.settings.location = { name: 'Chicago, Illinois, US', lat: 41.85, lon: -87.65 };
       const sy = S.data.settings.symptoms.map(x => x.id);
-      for (let i = 0; i < 30; i++) { const l = dayLogFor(addDays(todayStr(), -i)); l.symptoms = i % 3 === 0 ? [sy[2], sy[8], sy[13]] : i % 3 === 1 ? [sy[0], sy[4], sy[18]] : [sy[1], sy[21]]; }
+      for (let i = 0; i < 30; i++) { const l = dayLogFor(addDays(todayStr(), -i)); l.symptoms = i % 3 === 0 ? [sy[2], sy[8], sy[13]] : i % 3 === 1 ? [sy[0], sy[4], sy[18]] : [sy[1], sy[21]]; if (i < 15) l.levels = Object.fromEntries(l.symptoms.map((id, k) => [id, (i + k) % 3 + 1])); }
       await save(true); renderSidebar(); go({ name: 'home' });
     })()`);
     await wait(800);
@@ -56,6 +56,10 @@ module.exports = async function selftest({ app, win, dataDir, renderPdf }) {
     await js(`document.querySelector('#symFx').scrollIntoView()`); await shot('07c-insights-symptoms');
     await js(`openBodyLog(todayStr())`); await shot('24-body-log');
     await js(`$('#modal').classList.add('hidden'); go({ name: 'calendar' })`); await shot('25-calendar-symptoms');
+    await js(`go({ name: 'home' }); document.querySelector('#homeEdit').click()`); await shot('72-edit-home'); await js(`document.querySelector('#heDone').click()`);
+    await js(`go({ name: 'calm' })`); await shot('70-calm');
+    await js(`startCalm(Object.assign(calmPick(), { tab: 'timer', timerMin: 0.06, bg: 'ocean' }))`); await shot('71-calm-session');
+    await wait(7000); await js(`if (!document.querySelector('#calmClose')) throw new Error('calm session did not finish'); document.querySelector('#calmClose').click(); if (S.data.calmlogs.length !== 1) throw new Error('calm minutes not saved'); 1`);
     await js(`go({ name: 'year' })`); await shot('08-year');
     await js(`go({ name: 'onthisday' })`); await shot('09-onthisday');
     await js(`go({ name: 'search', q: 'mom' })`); await shot('10-search');

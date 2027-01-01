@@ -5,6 +5,9 @@ A private journaling app for Windows and Android.
 - Notebooks (Gratitude, Daily, Nightly and your own), photos, templates and guided routines
 - Mood, activities, tags, search, calendar, "On this day", streaks and a year in review
 - Optional AI reflections with your own Claude, ChatGPT or Gemini key, and a "Talk it out" voice conversation
+- Pick and order the cards on Home
+- A quick body log: a few taps a day, how strong it was, and what tends to go along with it
+- Take a moment: breathing, guided sessions, a quiet timer and calm sounds, all offline
 - Ask your journal: a question in your own words, answered from your entries, with links to them
 - Your week: a look back at the last 7 days on Home, with an optional AI recap
 - Dictation on the phone and the PC

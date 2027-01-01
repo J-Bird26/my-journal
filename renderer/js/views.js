@@ -18,10 +18,6 @@ function bookEl(nb) {
 
 function renderHome(main) {
   const st = streaks();
-  const hr = new Date().getHours();
-  const daily = S.data.notebooks.find(n => n.routine && /morning/i.test(n.routine.name));
-  const nightly = S.data.notebooks.find(n => n.routine && /(evening|night)/i.test(n.routine.name));
-  const routineNb = hr < 15 ? daily : nightly;
   const otd = onThisDayEntries();
   const page = h(`<div class="page">
     <div class="hero">
@@ -29,6 +25,7 @@ function renderHome(main) {
       <div class="row">
         <span class="stat-pill">🔥 <b>${st.current}</b> day streak</span>
         <span class="stat-pill">📝 <b>${S.data.entries.length}</b> entries</span>
+        <button class="stat-pill home-edit" id="homeEdit">✏️ Edit</button>
       </div>
     </div>
     <div class="grid cols-3" id="quick"></div>
@@ -37,37 +34,14 @@ function renderHome(main) {
     <h2>Your notebooks</h2>
     <div class="shelf" id="shelf"></div>
     <div id="otd"></div>
-    <h2>Recent entries</h2>
-    <div id="recent"></div>
+    ${homeShows('recent') ? '<h2>Recent entries</h2><div id="recent"></div>' : ''}
   </div>`);
   main.appendChild(page);
-  const quick = $('#quick');
-  if (routineNb) {
-    const c = h(`<div class="card quick-card"><div class="big">${hr < 15 ? '🌅' : '🌙'}</div><div><b>${esc(routineNb.routine.name)}</b><p class="note">${routineNb.routine.questions.length} short questions, about 5 minutes</p></div><button class="btn primary">Start</button></div>`);
-    c.querySelector('button').onclick = () => startRoutine(routineNb.id);
-    quick.appendChild(c);
-  }
-  const grat = S.data.notebooks.find(n => /gratitude/i.test(n.name)) || S.data.notebooks[0];
-  if (grat) {
-    const c = h(`<div class="card quick-card"><div class="big">${grat.icon || '🙏'}</div><div><b>Quick ${esc(grat.name.replace(/journal/i, '').trim() || grat.name)}</b><p class="note">Jot down what you're thankful for</p></div><button class="btn">Write</button></div>`);
-    c.querySelector('button').onclick = () => newEntry(grat.id);
-    quick.appendChild(c);
-  }
-  const talk = h(`<div class="card quick-card"><div class="big">📞</div><div><b>Talk it out</b><p class="note">A short voice call with ${esc(callPersona().name.toLowerCase())}. It writes the entry for you.</p></div><button class="btn">Call</button></div>`);
-  talk.querySelector('button').onclick = () => pickNotebookThen(startCall);
-  quick.appendChild(talk);
-  const todaySyms = daySymptoms(todayStr());
-  const cb = h(`<div class="card quick-card"><div class="big">🩺</div><div><b>${todaySyms.length ? 'Body logged today' : 'How\'s your body?'}</b><p class="note">${todaySyms.length ? esc(todaySyms.slice(0, 3).map(s => s.name).join(', ')) + (todaySyms.length > 3 ? '…' : '') : 'Tap your symptoms in a few seconds'}</p></div><button class="btn">${todaySyms.length ? 'Edit' : 'Log'}</button></div>`);
-  cb.querySelector('button').onclick = () => openBodyLog(todayStr(), () => go({ name: 'home' }));
-  quick.appendChild(cb);
-  const c3 = h(`<div class="card quick-card"><div class="big">${st.wroteToday ? '✅' : '✍️'}</div><div><b>${st.wroteToday ? 'You wrote today!' : 'Nothing yet today'}</b><p class="note">${st.wroteToday ? 'Keep your streak going tomorrow.' : 'A few lines keeps your streak alive.'}</p></div><button class="btn">New entry</button></div>`);
-  c3.querySelector('button').onclick = () => pickNotebookThen(newEntry);
-  quick.appendChild(c3);
-  if (quick.children.length === 4) quick.className = 'grid cols-2';
-  if (quick.children.length === 5) quick.className = 'grid cols-3 quick-5';
+  renderHomeCards($('#quick'));
+  $('#homeEdit').onclick = editHome;
 
-  $('#homeAsk').appendChild(askBar());
-  const week = weekCard();
+  if (homeShows('ask')) $('#homeAsk').appendChild(askBar());
+  const week = homeShows('week') && weekCard();
   if (week) $('#homeWeek').appendChild(week);
 
   const shelf = $('#shelf');
@@ -76,12 +50,12 @@ function renderHome(main) {
   add.onclick = () => editNotebook(null);
   shelf.appendChild(add);
 
-  if (otd.length) {
+  if (otd.length && homeShows('otd')) {
     const o = $('#otd');
     o.appendChild(h('<h2>🕰️ On this day</h2>'));
     o.appendChild(entryList(otd.slice(0, 3).map(x => x.e), {}));
   }
-  $('#recent').appendChild(entryList(sortEntries(S.data.entries).slice(0, 8), { empty: 'Your entries will show up here. Pick a notebook above to start writing!', emptyIcon: '🌱' }));
+  if (homeShows('recent')) $('#recent').appendChild(entryList(sortEntries(S.data.entries).slice(0, 8), { empty: 'Your entries will show up here. Pick a notebook above to start writing!', emptyIcon: '🌱' }));
 }
 
 function pickNotebookThen(fn) {

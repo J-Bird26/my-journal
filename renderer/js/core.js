@@ -106,12 +106,21 @@ function coverStyle(nb) {
   return { cls: 'cover-' + nb.cover.value, style: '' };
 }
 
+// black or white words, whichever is easier to read on this color
+function inkOn(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#14110f' : '#ffffff';
+}
+
 function applyLook(st) {
   st = st || {};
   const b = document.body;
   b.dataset.theme = st.theme || 'midnight';
   const r = document.documentElement.style;
-  if (st.accent) b.style.setProperty('--accent', st.accent); else b.style.removeProperty('--accent');
+  if (st.accent) { b.style.setProperty('--accent', st.accent); b.style.setProperty('--accent-ink', inkOn(st.accent)); }
+  else { b.style.removeProperty('--accent'); b.style.removeProperty('--accent-ink'); }
+  // a dark color of your own disappears as an icon or link on a dark page, so those get a lighter shade of it
+  if (st.accent && inkOn(st.accent) === '#ffffff' && DARK_THEMES.includes(b.dataset.theme)) b.style.setProperty('--accent-text', `color-mix(in srgb, ${st.accent} 45%, white)`); else b.style.removeProperty('--accent-text');
   r.setProperty('--ui-font', `'${st.uiFont || 'Inter'}'`);
   r.setProperty('--title-font', `'${st.titleFont || 'Inter'}'`);
   r.setProperty('--entry-font', `'${st.entryFont || 'Lora'}'`);
@@ -184,6 +193,7 @@ function migrate(d) {
   d.deleted = d.deleted || {};
   d.daylogs = d.daylogs || [];
   d.weekrecaps = d.weekrecaps || [];
+  d.calmlogs = d.calmlogs || [];
   if (!Array.isArray(d.settings.symptoms)) d.settings.symptoms = defaultSymptoms();
   if (!d.settings.lookVersion || d.settings.lookVersion < 2) {
     // new modern look: dark by default (asked for on 2026-12-13)
@@ -207,7 +217,7 @@ function migrate(d) {
 }
 
 // ---------- change tracking (so syncing knows what is newest) ----------
-const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
+const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'symptomHidden', 'homeCards', 'homeHide', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
 
 // ---------- which AI (Claude, ChatGPT or Gemini, picked in Settings > AI) ----------
 const AI_PROVIDERS = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
@@ -221,7 +231,7 @@ function trackChanges() {
   const first = !S.snap;
   const snap = S.snap || (S.snap = new Map());
   const seen = new Set();
-  for (const kind of ['entries', 'notebooks', 'daylogs', 'weekrecaps']) for (const x of (S.data[kind] || [])) {
+  for (const kind of ['entries', 'notebooks', 'daylogs', 'weekrecaps', 'calmlogs']) for (const x of (S.data[kind] || [])) {
     seen.add(x.id);
     const j = JSON.stringify(Object.assign({}, x, { updatedAt: 0 }));
     const prev = snap.get(x.id);

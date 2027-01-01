@@ -443,6 +443,20 @@ public class Bridge {
     @JavascriptInterface public void voiceStop() { act.runOnUiThread(new Runnable() { @Override public void run() { voice().stopListening(); } }); }
     @JavascriptInterface public void voiceSpeak(final String text, final String id, final double rate) { act.runOnUiThread(new Runnable() { @Override public void run() { voice().speak(text, id, (float) rate); } }); }
     @JavascriptInterface public void voiceQuiet() { act.runOnUiThread(new Runnable() { @Override public void run() { voice().stopSpeaking(); } }); }
+    // ---------- quiet sessions: keep going with the screen off, and tick once a second because a hidden page's own timers slow down ----------
+    private final android.os.Handler calmClock = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable calmTick = new Runnable() { @Override public void run() { js("window.__calmTick && window.__calmTick()"); calmClock.postDelayed(this, 1000); } };
+    @JavascriptInterface public void calmOn(final String name) {
+        act.runOnUiThread(new Runnable() { @Override public void run() {
+            calmClock.removeCallbacks(calmTick); calmClock.postDelayed(calmTick, 1000);
+            try { act.startForegroundService(new Intent(act, CalmService.class).putExtra("name", name)); } catch (Exception ignored) { }
+        }});
+    }
+    @JavascriptInterface public void calmOff() { act.runOnUiThread(new Runnable() { @Override public void run() { calmStop(); } }); }
+    void calmStop() {
+        calmClock.removeCallbacks(calmTick);
+        try { act.stopService(new Intent(act, CalmService.class)); } catch (Exception ignored) { }
+    }
     void voiceDestroy() { if (voice != null) voice.destroy(); voice = null; }
 
     @JavascriptInterface public String appVersion() {

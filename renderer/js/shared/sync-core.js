@@ -7,7 +7,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
+  const SYNC_SETTINGS = ['activities', 'name', 'location', 'autoWeather', 'tempUnit', 'aiPersona', 'symptoms', 'symptomsInAi', 'symptomHidden', 'homeCards', 'homeHide', 'autoTags', 'aiProvider', 'openaiModel', 'geminiModel', 'lbInAi', 'inboxNotebook'];
   const newer = (a, b) => String(a || '') > String(b || '');
 
   // Combine two copies of the journal. Newest edit wins for each entry and notebook;
@@ -33,6 +33,7 @@
     out.entries = pick(local.entries, remote.entries);
     out.daylogs = pick(local.daylogs, remote.daylogs);
     out.weekrecaps = pick(local.weekrecaps, remote.weekrecaps);
+    out.calmlogs = pick(local.calmlogs, remote.calmlogs);
     out.deleted = deleted;
     out.yearLetters = Object.assign({}, remote.yearLetters || {}, local.yearLetters || {});
     const ls = local.settings || {}, rs = remote.settings || {};
@@ -108,7 +109,7 @@
     }
     const before = await env.getState();
     const merged = remoteState ? merge(before, remoteState) : before;
-    const changed = ['entries', 'notebooks', 'daylogs', 'weekrecaps', 'settings'].some(k => JSON.stringify(merged[k] || []) !== JSON.stringify(before[k] || []));
+    const changed = ['entries', 'notebooks', 'daylogs', 'weekrecaps', 'calmlogs', 'settings'].some(k => JSON.stringify(merged[k] || []) !== JSON.stringify(before[k] || []));
     if (changed) await env.setState(merged);
 
     // 3. send the combined journal back up

@@ -1,6 +1,6 @@
 // My Journal - main process (windows, storage, encryption, photos, reminders, backups, PDF, Claude)
 const { app, BrowserWindow, ipcMain, dialog, protocol, Tray, Menu, Notification,
-  nativeImage, shell, safeStorage, powerMonitor, session, clipboard } = require('electron');
+  nativeImage, shell, safeStorage, powerMonitor, powerSaveBlocker, session, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -326,6 +326,14 @@ function createWindow() {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
 }
 
+// during a quiet session: the PC doesn't go to sleep, and a minimized window keeps its clock
+let awakeId = null;
+function keepAwake(on) {
+  if (on && awakeId === null) awakeId = powerSaveBlocker.start('prevent-app-suspension');
+  if (!on && awakeId !== null) { powerSaveBlocker.stop(awakeId); awakeId = null; }
+  if (liveWin()) win.webContents.setBackgroundThrottling(!on);
+}
+
 function lockNow() {
   if (!isEncrypted()) return;
   state = null; dataKey = null;
@@ -535,6 +543,8 @@ function registerIpc() {
     markReupload();
     return true;
   });
+  ipcMain.handle('calm:on', () => { keepAwake(true); return true; });
+  ipcMain.handle('calm:off', () => { keepAwake(false); return true; });
   ipcMain.handle('lock:now', () => { lockNow(); return true; });
   ipcMain.handle('sync:now', async (_e, opts) => {
     const pv = syncProvider();
